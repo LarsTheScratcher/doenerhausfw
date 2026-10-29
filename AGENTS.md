@@ -9,3 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Pages are the user's self-contained HTML files in src/content, served raw via server route handlers; why: preserves their scripts/styles exactly.
+- Staff logins live in Cloud tables staff_accounts/staff_sessions, accessed only via /api/public/staff (server-side hash check, admin token for changes); why: logins must work on every device.

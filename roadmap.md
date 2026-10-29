@@ -1,2 +1,3 @@
 - [x] Eigene Discord-Webhook-URL pro Log-Art
-- [ ] Mitarbeiter-Logins erstellen
+- [x] Mitarbeiter-Logins online speichern
+- [ ] Standard-Passwörter admin123/kebab123 ändern (Nutzer)
