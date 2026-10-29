@@ -124,13 +124,15 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
 
   <section id="v-set" class="panel g hide">
     <h2>Einstellungen</h2><br>
-    <div class="f"><label for="wh">Discord-Webhook-URL</label><input id="wh" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
+    <div class="f"><label for="whTx">Webhook-URL für Buchungen</label><input id="whTx" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
     <div class="f"><label class="chk"><input type="checkbox" id="lt"> Buchungen an Discord senden</label></div>
+    <div class="f"><label for="whOrders">Webhook-URL für Bestellungen</label><input id="whOrders" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
     <div class="f"><label class="chk"><input type="checkbox" id="lo"> Bestellungen (neu / Statuswechsel) an Discord senden</label></div>
+    <div class="f"><label for="whAudit">Webhook-URL für Protokoll (Logins, Änderungen, Lockdown)</label><input id="whAudit" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
     <div class="f"><label class="chk"><input type="checkbox" id="la"> Protokoll-Einträge (Logins, Änderungen) an Discord senden</label></div>
     <div class="row"><button class="btn" id="whSave">Speichern</button><button class="btn sec" id="whTest">Test senden</button></div>
     <div class="err" id="whMsg" role="status"></div>
-    <p class="warn">Die URL wird nur in diesem Browser gespeichert. Für das Kundenformular auf der Website tragen Sie dieselbe URL in der Datei <b>doener-haus-falkenwalde.html</b> bei <b>bulk.webhookUrl</b> ein.</p>
+    <p class="warn">Die URLs werden nur in diesem Browser gespeichert. Für das Kundenformular auf der Website tragen Sie dieselbe URL in der Datei <b>doener-haus-falkenwalde.html</b> bei <b>bulk.webhookUrl</b> ein.</p>
   </section>
 
   <section id="v-sec" class="panel g hide">
@@ -236,13 +238,15 @@ function drawO(){
   const f=$("#flt").value,list=orders.filter(o=>!f||o.status===f);
   $("#orders").innerHTML=list.length?list.map(o=>`<div class="order"><div><h3>${esc(o.name)} <span class="st">${esc(o.status)}</span></h3><div class="meta">${esc(o.type)} · ${esc(o.date?new Date(o.date).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"ohne Termin")}${o.discord?" · Discord: "+esc(o.discord):""}</div></div><div class="price">${eur(o.total)}</div><div class="meta" style="grid-column:1/-1">${esc(o.items)}</div><div class="acts"><select data-s="${o.id}" aria-label="Status">${STATUS.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select>${me.role==="admin"?`<button class="btn sec sm" data-delo="${o.id}">Löschen</button>`:""}</div></div>`).join(""):'<p class="empty">Keine Bestellungen.</p>'
 }
-$("#orders").addEventListener("change",e=>{const id=e.target.dataset.s;if(!id)return;const o=orders.find(o=>o.id==id);o.status=e.target.value;save("orders",orders);drawO();good();if(cfg.logOrders)hook(orderEmbed(o,me.u));audit("info","Bestellung Status",o.name+" → "+o.status,{discord:false})});
+$("#orders").addEventListener("change",e=>{const id=e.target.dataset.s;if(!id)return;const o=orders.find(o=>o.id==id);o.status=e.target.value;save("orders",orders);drawO();good();if(cfg.logOrders)hook(orderEmbed(o,me.u),"orders");audit("info","Bestellung Status",o.name+" → "+o.status,{discord:false})});
 $("#orders").addEventListener("click",e=>{const id=e.target.dataset.delo;if(id&&confirm("Bestellung löschen?")){const g=orders.find(o=>o.id==id);orders=orders.filter(o=>o.id!=id);save("orders",orders);drawO();audit("warn","Bestellung gelöscht",g?g.name+" · "+eur(g.total):id)}});
 $("#addO").onclick=()=>{$("#fO").reset();$("#dO").showModal()};
-$("#fO").onsubmit=e=>{const d=Object.fromEntries(new FormData(e.target));orders.unshift({id:Date.now(),status:"Neu",...d});save("orders",orders);drawO();good();if(cfg.logOrders)hook(orderEmbed(orders[0],me.u));audit("info","Bestellung erfasst",d.name+" · "+eur(d.total),{discord:false})};
+$("#fO").onsubmit=e=>{const d=Object.fromEntries(new FormData(e.target));orders.unshift({id:Date.now(),status:"Neu",...d});save("orders",orders);drawO();good();if(cfg.logOrders)hook(orderEmbed(orders[0],me.u),"orders");audit("info","Bestellung erfasst",d.name+" · "+eur(d.total),{discord:false})};
 
 /* Webhook + Einstellungen */
-let cfg={url:"",logTx:true,logOrders:true,logAudit:true,...load("cfg",{})};
+let cfg={url:"",urls:{},logTx:true,logOrders:true,logAudit:true,...load("cfg",{})};
+if(cfg.url&&!Object.keys(cfg.urls||{}).length)cfg.urls={tx:cfg.url,orders:cfg.url,audit:cfg.url};
+const KINDS={tx:"whTx",orders:"whOrders",audit:"whAudit"},KN={tx:"Buchungen",orders:"Bestellungen",audit:"Protokoll"};
 const okUrl=u=>/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u);
 const cut=(t,n)=>String(t||"").trim().slice(0,n);
 const cb=t=>"```\n"+String(t||"").replace(/`/g,"ʼ").slice(0,900)+"\n```";
@@ -273,7 +277,7 @@ function audit(level,action,detail="",o={}){
   logs=load("logs",[]);
   const e={id:Date.now()+Math.random(),ts:new Date().toISOString(),user:o.user||(me?me.u:"–"),level,action,detail:String(detail).slice(0,300)};
   logs.unshift(e);logs=logs.slice(0,500);save("logs",logs);
-  if(o.discord!==false&&(cfg.logAudit||level==="crit"))hook(logEmbed(e))
+  if(o.discord!==false&&(cfg.logAudit||level==="crit"))hook(logEmbed(e),"audit")
 }
 const lockEmbed=l=>l.on?
  {author:{name:"HDK · SICHERHEIT"},title:"🚨 SICHERHEITS-LOCKDOWN AKTIVIERT",color:0xFF0000,description:"```diff\n- Mitarbeiter-Zugänge gesperrt\n- Aktive Sitzungen werden beendet\n+ Admin-Zugriff bleibt erhalten\n```",fields:[{name:"👤 Ausgelöst von",value:l.by,inline:true},{name:"🕒 Zeit",value:ts(l.ts),inline:true},{name:"📝 Grund",value:cb(l.why||"Kein Grund angegeben")}],footer:{text:"HDK · Aufheben nur durch Admins"},timestamp:l.ts}:
@@ -293,7 +297,7 @@ $("#lockBtn").onclick=()=>{
   if(!confirm(on?"Lockdown aktivieren? Alle Mitarbeiter werden abgemeldet und gesperrt. Admins behalten Zugriff.":"Lockdown aufheben?"))return;
   lock={on,by:me.u,ts:new Date().toISOString(),why:on?why:""};save("lock",lock);
   audit(on?"crit":"info",on?"LOCKDOWN aktiviert":"Lockdown aufgehoben",on?(why||"Kein Grund angegeben"):"",{discord:false});
-  hook(lockEmbed(lock));$("#lockWhy").value="";drawLock();drawL();on?bad():good()
+  hook(lockEmbed(lock),"audit");$("#lockWhy").value="";drawLock();drawL();on?bad():good()
 };
 function checkLock(){
   lock={on:false,...load("lock",{})};
@@ -315,21 +319,23 @@ $("#lcsv").onclick=()=>{
   const rows=[["Zeit","Nutzer","Stufe","Aktion","Details"],...load("logs",[]).map(l=>[new Date(l.ts).toLocaleString("de-DE"),l.user,l.level,l.action,l.detail])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(c).join(";")).join("\r\n")],{type:"text/csv"}));a.download="protokoll.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 };
-async function hook(embed){
-  if(!okUrl(cfg.url))return false;
-  try{const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({username:"Döner Haus Falkenwalde",allowed_mentions:{parse:[]},embeds:[embed]})});return r.ok}catch(_){return false}
+async function hook(embed,kind){
+  const url=(cfg.urls||{})[kind];if(!okUrl(url||""))return false;
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({username:"Döner Haus Falkenwalde",allowed_mentions:{parse:[]},embeds:[embed]})});return r.ok}catch(_){return false}
 }
-function fillSet(){$("#wh").value=cfg.url;$("#lt").checked=cfg.logTx;$("#lo").checked=cfg.logOrders;$("#la").checked=cfg.logAudit;$("#whMsg").textContent=""}
+function fillSet(){for(const k in KINDS)$("#"+KINDS[k]).value=(cfg.urls||{})[k]||"";$("#lt").checked=cfg.logTx;$("#lo").checked=cfg.logOrders;$("#la").checked=cfg.logAudit;$("#whMsg").textContent=""}
 const wmsg=(t,ok)=>{const m=$("#whMsg");m.textContent=t;m.style.color=ok?"var(--ok)":""};
 $("#whSave").onclick=()=>{
-  if(me.role!=="admin")return;const u=$("#wh").value.trim();
-  if(u&&!okUrl(u)){wmsg("Das ist keine gültige Discord-Webhook-URL.");return bad()}
-  cfg={url:u,logTx:$("#lt").checked,logOrders:$("#lo").checked,logAudit:$("#la").checked};save("cfg",cfg);wmsg("Gespeichert.",true);audit("warn","Einstellungen geändert","Webhook "+(u?"gesetzt":"entfernt")+" · Buchungen "+(cfg.logTx?"an":"aus")+" · Bestellungen "+(cfg.logOrders?"an":"aus")+" · Protokoll "+(cfg.logAudit?"an":"aus"));good()
+  if(me.role!=="admin")return;const urls={};for(const k in KINDS){const u=$("#"+KINDS[k]).value.trim();if(u&&!okUrl(u)){wmsg("Ungültige Discord-Webhook-URL bei "+KN[k]+".");return bad()}urls[k]=u}
+  const u=Object.values(urls).some(Boolean);
+  cfg={url:"",urls,logTx:$("#lt").checked,logOrders:$("#lo").checked,logAudit:$("#la").checked};save("cfg",cfg);wmsg("Gespeichert.",true);audit("warn","Einstellungen geändert","Webhooks: "+Object.keys(KINDS).map(k=>KN[k]+" "+(urls[k]?"gesetzt":"leer")).join(", ")+" · Buchungen "+(cfg.logTx?"an":"aus")+" · Bestellungen "+(cfg.logOrders?"an":"aus")+" · Protokoll "+(cfg.logAudit?"an":"aus"));good()
 };
 $("#whTest").onclick=async()=>{
-  if(!okUrl(cfg.url)){wmsg("Bitte zuerst eine gültige URL speichern.");return bad()}
-  const ok=await hook({author:{name:"DÖNER HAUS FALKENWALDE · System"},title:"✅ Verbindung steht",description:"```diff\n+ Webhook erfolgreich verbunden\n```\n🥙 Bestellungen und 🏦 Buchungen erscheinen ab jetzt hier.",color:0x2ECC71,fields:[{name:"👤 Getestet von",value:me.u,inline:true},{name:"🕒 Zeit",value:ts(new Date()),inline:true}],footer:{text:"HDK · Echter Geschmack. Frisch vom Spieß."},timestamp:new Date().toISOString()});
-  wmsg(ok?"Test gesendet. Schauen Sie in Ihren Discord-Kanal.":"Senden fehlgeschlagen. Bitte URL prüfen.",ok);ok?good():bad()
+  const ks=Object.keys(KINDS).filter(k=>okUrl((cfg.urls||{})[k]||""));
+  if(!ks.length){wmsg("Bitte zuerst mindestens eine gültige URL speichern.");return bad()}
+  const res=await Promise.all(ks.map(k=>hook({author:{name:"DÖNER HAUS FALKENWALDE · System"},title:"✅ Verbindung steht · "+KN[k],description:"```diff\n+ Webhook erfolgreich verbunden\n```\nHier erscheinen ab jetzt: "+KN[k]+".",color:0x2ECC71,fields:[{name:"👤 Getestet von",value:me.u,inline:true},{name:"🕒 Zeit",value:ts(new Date()),inline:true}],footer:{text:"HDK · Echter Geschmack. Frisch vom Spieß."},timestamp:new Date().toISOString()},k)));
+  const failed=ks.filter((k,i)=>!res[i]).map(k=>KN[k]);
+  wmsg(failed.length?"Senden fehlgeschlagen bei: "+failed.join(", ")+". Bitte URL prüfen.":"Test an "+ks.map(k=>KN[k]).join(", ")+" gesendet.",!failed.length);failed.length?bad():good()
 };
 
 /* Geschäftskonto */
@@ -352,7 +358,7 @@ $("#fB").onsubmit=e=>{
   const d=Object.fromEntries(new FormData(e.target)),amt=Math.round(parseFloat(d.amount)*100)/100;
   if(!(amt>0)||!(d.type in SIGN)||(SIGN[d.type]<0&&me.role!=="admin")){e.preventDefault();return}
   tx.unshift({id:Date.now(),type:d.type,amount:amt,cat:d.cat,note:cut(d.note,120),by:me.u,ts:new Date().toISOString()});save("tx",tx);drawB();good();
-  if(cfg.logTx)hook(txEmbed(tx[0],sum(tx)));audit("info","Buchung: "+d.type,eur(amt)+" · "+d.cat+" · "+cut(d.note,60),{discord:false})
+  if(cfg.logTx)hook(txEmbed(tx[0],sum(tx)),"tx");audit("info","Buchung: "+d.type,eur(amt)+" · "+d.cat+" · "+cut(d.note,60),{discord:false})
 };
 $("#txs").addEventListener("click",e=>{const id=e.target.dataset.delt;if(id&&me.role==="admin"&&confirm("Buchung löschen?")){const g=tx.find(t=>t.id==id);tx=tx.filter(t=>t.id!=id);save("tx",tx);drawB();audit("warn","Buchung gelöscht",g?g.type+" "+eur(g.amount)+" · "+g.note:id)}});
 $("#csv").onclick=()=>{audit("info","Export","Geschäftskonto als CSV");
