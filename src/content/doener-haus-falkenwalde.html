@@ -179,6 +179,22 @@ footer{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(43,21,2
 .paused .band{animation-play-state:paused}
 .quality,.bulk,#bestellen,#besuch{content-visibility:auto;contain-intrinsic-size:auto 700px}
 @media(max-width:600px){.nav-staff{display:none}}
+
+/* ===== Animationen ===== */
+@keyframes rise{from{opacity:0;transform:translateY(40px) skewY(4deg)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flame{0%,100%{transform:scaleY(1);filter:brightness(1)}50%{transform:scaleY(1.15);filter:brightness(1.25)}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+.hero h1 span{display:inline-block;opacity:0;animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 span:nth-child(1){animation-delay:.1s}.hero h1 span:nth-child(2){animation-delay:.3s}.hero h1 span:nth-child(3){animation-delay:.55s}
+.hero h1 .s{background:linear-gradient(90deg,var(--sumac),var(--saffron),var(--sumac));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rise .9s .55s cubic-bezier(.2,.8,.2,1) forwards,shine 4s 1.5s linear infinite}
+.brand i{animation:flame 1.6s ease-in-out infinite;transform-origin:bottom}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 30px -10px var(--sumac)}
+.rv{opacity:0;transform:translateY(50px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+#scrollbar{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--sumac),var(--saffron));z-index:50}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.hero h1 span{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -387,6 +403,16 @@ $("#bulkForm").addEventListener("submit",async e=>{
 <script>
 /* Animation pausieren, wenn der Spieß nicht sichtbar ist */
 (()=>{const e=document.querySelector(".spit");if(!e||!("IntersectionObserver"in window))return;new IntersectionObserver(r=>e.classList.toggle("paused",!r[0].isIntersecting)).observe(e)})();
+</script>
+<div id="scrollbar"></div>
+<script>
+(()=>{const bar=document.getElementById("scrollbar");
+addEventListener("scroll",()=>{const h=document.documentElement;bar.style.transform="scaleX("+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+")"},{passive:true});
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const els=[...document.querySelectorAll("section h2,section .lead,section .wrap > *:not(h2)")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+els.forEach((el,i)=>{el.classList.add("rv");el.style.transitionDelay=(i%4)*90+"ms";io.observe(el)});
+})();
 </script>
 </body>
 </html>
