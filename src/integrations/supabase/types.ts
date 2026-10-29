@@ -14,7 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      staff_accounts: {
+        Row: {
+          created_at: string
+          emp: string | null
+          hash: string
+          role: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          emp?: string | null
+          hash: string
+          role?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          emp?: string | null
+          hash?: string
+          role?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      staff_sessions: {
+        Row: {
+          created_at: string
+          token: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          token: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_sessions_username_fkey"
+            columns: ["username"]
+            isOneToOne: false
+            referencedRelation: "staff_accounts"
+            referencedColumns: ["username"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
