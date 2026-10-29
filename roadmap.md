@@ -1,3 +1,4 @@
 - [x] Eigene Discord-Webhook-URL pro Log-Art
 - [x] Mitarbeiter-Logins online speichern
-- [ ] Standard-Passwörter admin123/kebab123 ändern (Nutzer)
+- [ ] Öffentlich bekannte Standard-Zugänge sperren; sichere Passwortvergabe erzwingen
+- [ ] Versand einer persönlichen Login-Einladung klären (Discord-DM oder E-Mail); keine vollständigen Personalakten versenden
