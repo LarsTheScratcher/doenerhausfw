@@ -181,10 +181,7 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
    DEMO-VERSION: Login und Daten laufen nur im Browser (localStorage). Das ist KEINE echte Sicherheit:
    Jeder mit Zugriff auf diese Datei kann Hashes und Daten einsehen. Für echte Personalakten
    (DSGVO) ist ein Server mit Login nötig (z. B. Supabase oder Firebase). */
-const USERS={
-  admin:{hash:"157d1a35c960e58c703f77d47b7c0b149a899dab3045aed7234c248a0533bfce",role:"admin"},       // Passwort: admin123
-  mitarbeiter:{hash:"ad162c5c9ca0ca9039773715efb3277c00642bfb7ca313851580805da58d69ca",role:"staff"} // Passwort: kebab123
-};
+const api=async(body)=>{try{const r=await fetch("/api/public/staff",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return{ok:r.ok,status:r.status,...await r.json().catch(()=>({}))}}catch(_){return{ok:false,status:0,error:"Keine Verbindung"}}};
 const SALT="falkenwalde:", STATUS=["Neu","In Zubereitung","Fertig","Erledigt"];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -200,9 +197,10 @@ const ROLES=[
 ];
 $("#roleSel").innerHTML=ROLES.map(g=>`<optgroup label="${esc(g.g)}">${g.r.map(r=>`<option>${esc(r)}</option>`).join("")}</optgroup>`).join("");
 const dot=r=>{const g=ROLES.find(g=>g.r.includes(r));return g?`<span style="display:inline-block;width:.7em;height:.7em;border-radius:50%;background:${g.c};margin-right:.4em"></span>`:""};
-let accounts=load("accounts",{});
+let accounts={};
+async function loadAccounts(){if(!me||me.role!=="admin")return;const r=await api({action:"list",token:me.t});if(r.ok){accounts={};r.accounts.forEach(a=>accounts[a.username]={role:a.role,emp:a.emp});if(typeof drawE==="function")drawE()}}
 let logs=load("logs",[]),lock={on:false,...load("lock",{})};
-function getUser(u){const h=Object.prototype.hasOwnProperty;return h.call(USERS,u)?USERS[u]:h.call(accounts,u)?accounts[u]:null}
+
 let orders=load("orders",[]),staff=load("staff",[]),me=null,fails=0,muted=load("muted",false);
 
 /* Sound (WebAudio, keine Datei nötig) */
@@ -217,17 +215,17 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 $("#login").onsubmit=async e=>{
   e.preventDefault();const err=$("#lerr");
   if(fails>=5){err.textContent="Zu viele Versuche. Bitte Seite neu laden.";return bad()}
-  if(!window.crypto?.subtle){err.textContent="Login benötigt HTTPS oder localhost.";return bad()}
-  const u=$("#u").value.trim().toLowerCase(),rec=getUser(u);
-  if(rec&&rec.hash===await sha(SALT+$("#p").value)){
+  const u=$("#u").value.trim().toLowerCase(),res=await api({action:"login",u,code:$("#p").value}),rec=res.ok?res:null;
+  if(res.status===0){err.textContent="Keine Verbindung zum Server.";return bad()}
+  if(rec){
     lock={on:false,...load("lock",{})};
     if(lock.on&&rec.role!=="admin"){err.textContent="Der Zugang ist wegen eines Sicherheits-Lockdowns gesperrt. Bitte wenden Sie sich an die Leitung.";audit("warn","Login blockiert (Lockdown)","Benutzer: "+cut(u,24),{user:u});return bad()}
-    me={u,role:rec.role};try{sessionStorage.setItem("me",JSON.stringify(me))}catch(_){}enter();audit("info","Login",rec.role==="admin"?"Admin":"Mitarbeiter");good()}
+    me={u,role:rec.role,t:rec.token};try{sessionStorage.setItem("me",JSON.stringify(me))}catch(_){}enter();audit("info","Login",rec.role==="admin"?"Admin":"Mitarbeiter");good()}
   else{fails++;err.textContent="Benutzername oder Passwort stimmt nicht.";audit(fails>=5?"crit":"warn",fails>=5?"Login-Sperre nach Fehlversuchen":"Fehlgeschlagener Login","Benutzername: "+cut(u,24)+" · Versuch "+fails,{user:u});bad()}
 };
-$("#out").onclick=()=>{audit("info","Logout");try{sessionStorage.removeItem("me")}catch(_){}setTimeout(()=>location.reload(),150)};
-function enter(){$("#login").classList.add("hide");$("#app").classList.remove("hide");$("#role").textContent=(me.role==="admin"?"Admin":"Mitarbeiter")+": "+me.u;$$(".adminonly").forEach(e=>e.classList.toggle("hide",me.role!=="admin"));drawO();drawLock()}
-try{const s=JSON.parse(sessionStorage.getItem("me"));if(s&&getUser(s.u)&&!(lock.on&&getUser(s.u).role!=="admin")){me={u:s.u,role:getUser(s.u).role};enter()}}catch(_){}
+$("#out").onclick=()=>{audit("info","Logout");if(me)api({action:"logout",token:me.t});try{sessionStorage.removeItem("me")}catch(_){}setTimeout(()=>location.reload(),150)};
+function enter(){$("#login").classList.add("hide");$("#app").classList.remove("hide");$("#role").textContent=(me.role==="admin"?"Admin":"Mitarbeiter")+": "+me.u;$$(".adminonly").forEach(e=>e.classList.toggle("hide",me.role!=="admin"));drawO();drawLock();loadAccounts()}
+(async()=>{try{const s=JSON.parse(sessionStorage.getItem("me"));if(!s||!s.t)return;const r=await api({action:"me",token:s.t});if(r.ok&&!(lock.on&&r.role!=="admin")){me={u:r.u,role:r.role,t:s.t};enter()}else sessionStorage.removeItem("me")}catch(_){}})();
 
 /* Tabs */
 $$(".tab").forEach(t=>t.onclick=()=>{const v=t.dataset.v;if((v==="staff"||v==="set"||v==="sec")&&me.role!=="admin")return;$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));$$(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="v-"+v));if(v==="staff")drawE();if(v==="bank")drawB();if(v==="set")fillSet();if(v==="sec"){drawL();drawLock()}});
@@ -379,7 +377,7 @@ $("#addE").onclick=()=>{$("#fE").reset();$("#fE").elements.id.value="";$("#dE").
 $("#staff").addEventListener("click",e=>{
   const ed=e.target.dataset.edite,de=e.target.dataset.dele,ac=e.target.dataset.acc;if(ac)openAcc(ac);
   if(ed){const s=staff.find(x=>x.id==ed),f=$("#fE");for(const k in s)if(f.elements[k])f.elements[k].value=s[k];$("#dE").showModal()}
-  if(de&&confirm("Personalakte endgültig löschen?")){const gone=staff.find(x=>x.id==de);if(gone&&gone.login){delete accounts[gone.login];save("accounts",accounts)}staff=staff.filter(x=>x.id!=de);save("staff",staff);drawE();audit("warn","Personalakte gelöscht",gone?gone.name:de)}
+  if(de&&confirm("Personalakte endgültig löschen?")){const gone=staff.find(x=>x.id==de);if(gone&&gone.login){api({action:"delete",token:me.t,u:gone.login});delete accounts[gone.login]}staff=staff.filter(x=>x.id!=de);save("staff",staff);drawE();audit("warn","Personalakte gelöscht",gone?gone.name:de)}
 });
 $("#fE").onsubmit=e=>{if(me.role!=="admin")return;const d=Object.fromEntries(new FormData(e.target));const isNew=!d.id;if(d.id)staff=staff.map(s=>s.id==d.id?{...s,...d}:s);else{d.id=Date.now();staff.unshift(d)}save("staff",staff);drawE();audit("info",isNew?"Personalakte angelegt":"Personalakte bearbeitet",cut(d.name,60));good()};
 /* Login-Zugänge erstellen (nur Admin) */
@@ -397,16 +395,16 @@ function openAcc(id){
 }
 $("#gen").onclick=()=>{$("#fL").elements.code.value=genCode()};
 $("#cp").onclick=()=>{try{navigator.clipboard.writeText($("#fL").elements.code.value)}catch(_){}$("#cp").textContent="Kopiert";setTimeout(()=>$("#cp").textContent="Kopieren",1500)};
-$("#lDel").onclick=()=>{const f=$("#fL"),e=staff.find(x=>x.id==f.elements.emp.value);if(e&&e.login&&confirm("Zugang entfernen?")){audit("warn","Login-Zugang entfernt",e.name+" ("+e.login+")");delete accounts[e.login];delete e.login;save("accounts",accounts);save("staff",staff);drawE();$("#dL").close()}};
+$("#lDel").onclick=async()=>{const f=$("#fL"),e=staff.find(x=>x.id==f.elements.emp.value);if(e&&e.login&&confirm("Zugang entfernen?")){const r=await api({action:"delete",token:me.t,u:e.login});if(!r.ok)return lerr(r.error||"Löschen fehlgeschlagen.");audit("warn","Login-Zugang entfernt",e.name+" ("+e.login+")");delete accounts[e.login];delete e.login;save("staff",staff);drawE();$("#dL").close()}};
 $("#fL").onsubmit=async ev=>{
   ev.preventDefault();if(me.role!=="admin")return;
   const d=Object.fromEntries(new FormData(ev.target)),u=d.u.trim().toLowerCase();
   if(!/^[a-z0-9._-]{3,24}$/.test(u))return lerr("Benutzername: 3–24 Zeichen (a–z, 0–9, Punkt, Unterstrich, Bindestrich).");
   if(d.code.length<6)return lerr("Der Code braucht mindestens 6 Zeichen.");
-  if(!window.crypto?.subtle)return lerr("Benötigt HTTPS oder localhost.");
-  const taken=getUser(u);if(taken&&!(accounts[u]&&accounts[u].emp==d.emp))return lerr("Dieser Benutzername ist schon vergeben.");
+  const role=d.role==="admin"?"admin":"staff",r=await api({action:"save",token:me.t,u,code:d.code,role,emp:String(d.emp)});
+  if(!r.ok)return lerr(r.error||"Speichern fehlgeschlagen.");
   for(const k in accounts)if(accounts[k].emp==d.emp)delete accounts[k];
-  accounts[u]={hash:await sha(SALT+d.code),role:d.role==="admin"?"admin":"staff",emp:d.emp};save("accounts",accounts);
+  accounts[u]={role,emp:String(d.emp)};
   const e=staff.find(x=>x.id==d.emp);e.login=u;save("staff",staff);drawE();$("#dL").close();audit("warn","Login-Zugang gespeichert",e.name+" → "+u+" ("+accounts[u].role+")");good()
 };
 $$("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
