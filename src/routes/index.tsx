@@ -1,23 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import html from "@/content/doener-haus-falkenwalde.html?raw";
 
+// Serves the uploaded, self-contained HTML page unchanged.
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Döner Haus Falkenwalde – Echter Geschmack. Frisch vom Spieß." },
-      { name: "description", content: "Döner Haus Falkenwalde – frischer Döner vom Spieß." },
-      { property: "og:title", content: "Döner Haus Falkenwalde" },
-      { property: "og:description", content: "Echter Geschmack. Frisch vom Spieß." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
+  server: {
+    handlers: {
+      GET: () => new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }),
+    },
+  },
 });
-
-function Index() {
-  useEffect(() => {
-    window.location.replace("/doener-haus-falkenwalde.html");
-  }, []);
-  return null;
-}

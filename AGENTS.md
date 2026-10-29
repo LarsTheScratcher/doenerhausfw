@@ -8,3 +8,4 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Pages are the user's self-contained HTML files in src/content, served raw via server route handlers; why: preserves their scripts/styles exactly.
