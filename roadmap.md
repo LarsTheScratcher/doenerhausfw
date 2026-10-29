@@ -1,0 +1,2 @@
+- [x] Eigene Discord-Webhook-URL pro Log-Art
+- [ ] Mitarbeiter-Logins erstellen
