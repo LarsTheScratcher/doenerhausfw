@@ -11,8 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MitarbeiterRouteImport } from './routes/mitarbeiter'
-import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
+import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,7 +59,8 @@ export interface FileRouteTypes {
   fullPaths: '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
-  id: '__root__' | '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
+  id:
+    '__root__' | '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
