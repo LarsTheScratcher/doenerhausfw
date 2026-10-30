@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MitarbeiterRouteImport } from './routes/mitarbeiter'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
+import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +24,11 @@ const MitarbeiterRoute = MitarbeiterRouteImport.update({
   path: '/mitarbeiter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSiteRoute = ApiPublicSiteRouteImport.update({
+  id: '/api/public/site',
+  path: '/api/public/site',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
   id: '/api/public/staff',
   path: '/api/public/staff',
@@ -32,30 +38,34 @@ const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mitarbeiter' | '/api/public/staff'
+  fullPaths: '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mitarbeiter' | '/api/public/staff'
-  id: '__root__' | '/' | '/mitarbeiter' | '/api/public/staff'
+  to: '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
+  id: '__root__' | '/' | '/mitarbeiter' | '/api/public/site' | '/api/public/staff'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MitarbeiterRoute: typeof MitarbeiterRoute
+  ApiPublicSiteRoute: typeof ApiPublicSiteRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MitarbeiterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/site': {
+      id: '/api/public/site'
+      path: '/api/public/site'
+      fullPath: '/api/public/site'
+      preLoaderRoute: typeof ApiPublicSiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/staff': {
       id: '/api/public/staff'
       path: '/api/public/staff'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MitarbeiterRoute: MitarbeiterRoute,
+  ApiPublicSiteRoute: ApiPublicSiteRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,
 }
 export const routeTree = rootRouteImport

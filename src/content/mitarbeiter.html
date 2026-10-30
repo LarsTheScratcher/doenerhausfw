@@ -101,6 +101,18 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
 .login .btn:hover::after{left:130%}
 
 @media(prefers-reduced-motion:reduce){.login,#app:not(.hide),.panel:not(.hide){animation:none}.btn,.tab{transition:none}.login .btn::after{display:none}}
+.login .logo{display:flex;justify-content:center;margin-bottom:.4rem}.login .flame{width:46px;height:66px;overflow:visible}
+
+#siteBox h3{margin:1.4rem 0 .6rem;font-size:1.2rem}
+.hrow{display:grid;grid-template-columns:130px 1fr;gap:.6rem;align-items:center;margin-bottom:.5rem}
+.cat{padding:1rem;border-radius:22px;background:var(--glass2);border:1px solid var(--rim);margin-bottom:1rem}
+.cat .head{display:flex;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.cat .head input{font-weight:700;flex:1}
+.item{display:grid;grid-template-columns:1fr 100px 120px auto;gap:.5rem;align-items:start;padding:.7rem 0;border-top:1px solid var(--line)}
+.item textarea{grid-column:1/4;min-height:56px}
+.item .mv{display:flex;gap:.3rem}
+.ib{min-width:38px;min-height:38px;padding:0;border-radius:12px;border:1px solid var(--rim);background:var(--glass2);cursor:pointer}
+@media(max-width:700px){.item{grid-template-columns:1fr 1fr}.item textarea{grid-column:1/3}.item input:first-child{grid-column:1/3}}
 </style>
 </head>
 <body>
@@ -108,6 +120,7 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
 
 <!-- Login -->
 <form id="login" class="login g" autocomplete="on">
+  <div class="logo"><svg class="flame" viewBox="0 0 40 60" aria-hidden="true" focusable="false"><defs><radialGradient id="fGlow" cx="50%" cy="68%" r="50%"><stop offset="0" stop-color="#FF8A1F" stop-opacity=".7"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/></radialGradient><linearGradient id="fOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8161D"/><stop offset=".55" stop-color="#F0461A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient><linearGradient id="fMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A12"/><stop offset="1" stop-color="#FFC23A"/></linearGradient><linearGradient id="fIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD23F"/><stop offset="1" stop-color="#FFF3B0"/></linearGradient></defs><ellipse cx="20" cy="42" rx="19" ry="17" fill="url(#fGlow)"><animate attributeName="opacity" values=".7;1;.75;.95;.7" dur="1.4s" repeatCount="indefinite"/></ellipse><path fill="url(#fOut)" d="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"><animate attributeName="d" dur="1.3s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z;M20,54 C8,54 3,44 8,33 C11,26 15,20 22,1 C22,11 30,19 34,31 C37,43 31,54 20,54 Z;M20,54 C9,54 2,43 8,31 C11,23 10,15 14,4 C19,13 30,17 32,30 C36,43 30,54 20,54 Z;M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"/></path><path transform="translate(20 54) scale(0.7) translate(-20 -54)" fill="url(#fMid)" d="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"><animate attributeName="d" dur="0.95s" begin="-0.3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z;M20,54 C8,54 3,44 8,33 C11,26 15,20 22,1 C22,11 30,19 34,31 C37,43 31,54 20,54 Z;M20,54 C9,54 2,43 8,31 C11,23 10,15 14,4 C19,13 30,17 32,30 C36,43 30,54 20,54 Z;M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"/></path><path transform="translate(20 54) scale(0.44) translate(-20 -54)" fill="url(#fIn)" d="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"><animate attributeName="d" dur="0.75s" begin="-0.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z;M20,54 C8,54 3,44 8,33 C11,26 15,20 22,1 C22,11 30,19 34,31 C37,43 31,54 20,54 Z;M20,54 C9,54 2,43 8,31 C11,23 10,15 14,4 C19,13 30,17 32,30 C36,43 30,54 20,54 Z;M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"/></path><path transform="translate(20 54) scale(0.2) translate(-20 -54)" fill="#FFFCE8" d="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"><animate attributeName="d" dur="0.6s" begin="-0.1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z;M20,54 C8,54 3,44 8,33 C11,26 15,20 22,1 C22,11 30,19 34,31 C37,43 31,54 20,54 Z;M20,54 C9,54 2,43 8,31 C11,23 10,15 14,4 C19,13 30,17 32,30 C36,43 30,54 20,54 Z;M20,54 C8,54 3,43 9,31 C12,25 12,17 18,3 C20,12 31,18 33,32 C35,44 30,54 20,54 Z"/></path><circle cx="14" r=".9" fill="#FFC857" opacity="0"><animate attributeName="cy" values="42;4" dur="2.2s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="0s" repeatCount="indefinite"/></circle><circle cx="25" r=".9" fill="#FFC857" opacity="0"><animate attributeName="cy" values="42;4" dur="2.8s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.8s" begin="-1s" repeatCount="indefinite"/></circle><circle cx="20" r=".9" fill="#FFC857" opacity="0"><animate attributeName="cy" values="42;4" dur="2.5s" begin="-1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.5s" begin="-1.8s" repeatCount="indefinite"/></circle></svg></div>
   <h1>Mitarbeiter-Login</h1>
   <p class="meta">Döner Haus Falkenwalde</p>
   <div class="f"><label for="u">Benutzername</label><input id="u" autocomplete="username" required></div>
@@ -122,7 +135,7 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
 <div id="app" class="hide">
   <div id="lockBar" class="hide" role="alert"></div>
   <div class="bar g"><b>Döner Haus Falkenwalde</b><span class="role" id="role"></span><button class="btn sec sm" id="mute" aria-pressed="false">Ton an</button><button class="btn sm" id="out">Abmelden</button></div>
-  <div class="tabs g" role="tablist"><button class="tab" role="tab" data-v="orders" aria-selected="true">Bestellungen</button><button class="tab" role="tab" data-v="bank" aria-selected="false">Geschäftskonto</button><button class="tab adminonly" role="tab" data-v="staff" aria-selected="false">Personalakten</button><button class="tab adminonly" role="tab" data-v="set" aria-selected="false">Einstellungen</button><button class="tab adminonly" role="tab" data-v="sec" aria-selected="false">Sicherheit &amp; Logs</button></div>
+  <div class="tabs g" role="tablist"><button class="tab" role="tab" data-v="orders" aria-selected="true">Bestellungen</button><button class="tab" role="tab" data-v="bank" aria-selected="false">Geschäftskonto</button><button class="tab adminonly" role="tab" data-v="staff" aria-selected="false">Personalakten</button><button class="tab adminonly" role="tab" data-v="set" aria-selected="false">Einstellungen</button><button class="tab adminonly" role="tab" data-v="site" aria-selected="false">Website</button><button class="tab adminonly" role="tab" data-v="sec" aria-selected="false">Sicherheit &amp; Logs</button></div>
 
   <section id="v-orders" class="panel g">
     <div class="row"><h2 style="margin-right:auto">Bestellungen</h2><select id="flt" aria-label="Status filtern"><option value="">Alle</option></select><button class="btn sm" id="addO">Neue Bestellung</button></div>
@@ -156,6 +169,12 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
     <div class="row"><button class="btn" id="whSave">Speichern</button><button class="btn sec" id="whTest">Test senden</button></div>
     <div class="err" id="whMsg" role="status"></div>
     <p class="warn">Die URLs werden nur in diesem Browser gespeichert. Für das Kundenformular auf der Website tragen Sie dieselbe URL in der Datei <b>doener-haus-falkenwalde.html</b> bei <b>bulk.webhookUrl</b> ein.</p>
+  </section>
+
+  <section id="v-site" class="panel g hide">
+    <div class="row"><h2 style="margin-right:auto">Website bearbeiten</h2><a class="btn sec sm" href="/" target="_blank" rel="noopener">Website ansehen</a><button class="btn sm" id="siteSave">Veröffentlichen</button></div>
+    <div class="err" id="siteMsg" role="status"></div>
+    <div id="siteBox"></div>
   </section>
 
   <section id="v-sec" class="panel g hide">
@@ -251,7 +270,7 @@ function enter(){$("#login").classList.add("hide");$("#app").classList.remove("h
 (async()=>{try{const s=JSON.parse(sessionStorage.getItem("me"));if(!s||!s.t)return;const r=await api({action:"me",token:s.t});if(r.ok&&!(lock.on&&r.role!=="admin")){me={u:r.u,role:r.role,t:s.t};enter()}else sessionStorage.removeItem("me")}catch(_){}})();
 
 /* Tabs */
-$$(".tab").forEach(t=>t.onclick=()=>{const v=t.dataset.v;if((v==="staff"||v==="set"||v==="sec")&&me.role!=="admin")return;$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));$$(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="v-"+v));if(v==="staff")drawE();if(v==="bank")drawB();if(v==="set")fillSet();if(v==="sec"){drawL();drawLock()}});
+$$(".tab").forEach(t=>t.onclick=()=>{const v=t.dataset.v;if((v==="staff"||v==="set"||v==="sec"||v==="site")&&me.role!=="admin")return;$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));$$(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="v-"+v));if(v==="staff")drawE();if(v==="bank")drawB();if(v==="set")fillSet();if(v==="sec"){drawL();drawLock()}if(v==="site")loadSite();});
 
 /* Bestellungen */
 $("#flt").innerHTML+=STATUS.map(s=>`<option>${s}</option>`).join("");$("#flt").onchange=drawO;
@@ -430,7 +449,56 @@ $("#fL").onsubmit=async ev=>{
   accounts[u]={role,emp:String(d.emp)};
   const e=staff.find(x=>x.id==d.emp);e.login=u;save("staff",staff);drawE();$("#dL").close();audit("warn","Login-Zugang gespeichert",e.name+" → "+u+" ("+accounts[u].role+")");good()
 };
+/* Website bearbeiten (nur Admin): Kontakt, Öffnungszeiten, Speisekarte */
+const SITE_DEFAULT={"street":"Musterstraße 12","zipcity":"12345 Musterstadt","phone":"01234 / 567 890","hours":[["Montag","11:00 – 22:00"],["Dienstag","11:00 – 22:00"],["Mittwoch","11:00 – 22:00"],["Donnerstag","11:00 – 22:00"],["Freitag","11:00 – 23:00"],["Samstag","11:00 – 23:00"],["Sonntag","12:00 – 21:00"]],"menu":[{"cat":"Döner","items":[{"name":"Döner Kalb","desc":"Kalbfleisch vom Spieß, Salat, Zwiebeln, Sauce nach Wahl im Fladenbrot.","price":"7,50 €","tag":"Beliebt"},{"name":"Döner Hähnchen","desc":"Mariniertes Hähnchen, Salat, Tomaten, Kräutersauce.","price":"7,00 €","tag":""},{"name":"Dürüm","desc":"Im dünnen Teigfladen gerollt, extra Fleisch auf Wunsch.","price":"8,00 €","tag":""},{"name":"Döner Vegetarisch","desc":"Gegrillter Halloumi, Salat, Tomaten, Joghurtsauce.","price":"6,50 €","tag":""}]},{"cat":"Teller","items":[{"name":"Dönerteller","desc":"Fleisch vom Spieß mit Reis oder Pommes und frischem Salat.","price":"11,50 €","tag":""},{"name":"Grillteller","desc":"Lamm- und Hähnchenspieß, Reis, Salat, Brot.","price":"13,90 €","tag":"Neu"},{"name":"Falafel-Teller","desc":"Hausgemachte Falafel, Hummus, Salat, Brot.","price":"9,90 €","tag":""},{"name":"Pommes mit Fleisch","desc":"Pommes, Dönerfleisch, Sauce, Käse überbacken.","price":"8,90 €","tag":""}]},{"cat":"Beilagen & Getränke","items":[{"name":"Pommes","desc":"Frisch frittiert, mit Salz oder Gewürz.","price":"3,50 €","tag":""},{"name":"Frischer Salat","desc":"Mit Hausdressing.","price":"4,50 €","tag":""},{"name":"Ayran","desc":"Kühles Joghurtgetränk, 0,25 l.","price":"2,00 €","tag":""},{"name":"Softgetränk","desc":"Verschiedene Sorten, 0,33 l.","price":"2,50 €","tag":""}]}]};
+let site=null;
+const siteApi=async b=>{try{const r=await fetch("/api/public/site",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});return{ok:r.ok,...await r.json().catch(()=>({}))}}catch(_){return{ok:false,error:"Keine Verbindung"}}};
+const smsg=(t,ok)=>{const m=$("#siteMsg");m.textContent=t;m.style.color=ok?"var(--ok)":""};
+async function loadSite(){
+  smsg("Lädt …",true);
+  try{const r=await fetch("/api/public/site",{cache:"no-store"}),d=await r.json();site=JSON.parse(JSON.stringify(d.settings||SITE_DEFAULT));smsg("",true)}
+  catch(_){site=JSON.parse(JSON.stringify(SITE_DEFAULT));smsg("Gespeicherte Daten konnten nicht geladen werden. Es werden die Standardwerte gezeigt.")}
+  drawSite()
+}
+function drawSite(){
+  const s=site,v=x=>esc(x);
+  $("#siteBox").innerHTML=`<h3>Kontakt</h3>
+  <div class="two"><div class="f"><label>Straße</label><input data-p="street" maxlength="100" value="${v(s.street)}"></div><div class="f"><label>PLZ / Ort</label><input data-p="zipcity" maxlength="100" value="${v(s.zipcity)}"></div></div>
+  <div class="f"><label>Telefon</label><input data-p="phone" maxlength="40" value="${v(s.phone)}"></div>
+  <h3>Öffnungszeiten</h3>${s.hours.map((h,i)=>`<div class="hrow"><span>${v(h[0])}</span><input data-p="hours.${i}.1" maxlength="40" value="${v(h[1])}" aria-label="${v(h[0])}"></div>`).join("")}
+  <h3>Speisekarte</h3>${s.menu.map((c,ci)=>`<div class="cat"><div class="head"><input data-p="menu.${ci}.cat" maxlength="40" value="${v(c.cat)}" aria-label="Kategorie"><button class="ib" data-a="cu" data-c="${ci}" title="Nach oben">↑</button><button class="ib" data-a="cd" data-c="${ci}" title="Nach unten">↓</button><button class="ib" data-a="cx" data-c="${ci}" title="Kategorie löschen">✕</button></div>
+   ${c.items.map((it,ii)=>`<div class="item"><input data-p="menu.${ci}.items.${ii}.name" maxlength="60" placeholder="Name" value="${v(it.name)}"><input data-p="menu.${ci}.items.${ii}.price" maxlength="20" placeholder="Preis" value="${v(it.price)}"><input data-p="menu.${ci}.items.${ii}.tag" maxlength="20" placeholder="Label" value="${v(it.tag||"")}"><div class="mv"><button class="ib" data-a="iu" data-c="${ci}" data-i="${ii}" title="Nach oben">↑</button><button class="ib" data-a="id" data-c="${ci}" data-i="${ii}" title="Nach unten">↓</button><button class="ib" data-a="ix" data-c="${ci}" data-i="${ii}" title="Gericht löschen">✕</button></div><textarea data-p="menu.${ci}.items.${ii}.desc" maxlength="200" placeholder="Beschreibung">${v(it.desc)}</textarea></div>`).join("")}
+   <button class="btn sec sm" data-a="ia" data-c="${ci}">+ Gericht</button></div>`).join("")}
+  <button class="btn sec sm" data-a="ca">+ Kategorie</button>`
+}
+$("#siteBox").addEventListener("input",e=>{
+  const p=e.target.dataset.p;if(!p||!site)return;
+  const k=p.split(".");let o=site;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=e.target.value
+});
+$("#siteBox").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b||!site)return;
+  const a=b.dataset.a,c=+b.dataset.c,i=+b.dataset.i,mv=(arr,x,d)=>{const y=x+d;if(y<0||y>=arr.length)return;[arr[x],arr[y]]=[arr[y],arr[x]]};
+  if(a==="cu")mv(site.menu,c,-1);else if(a==="cd")mv(site.menu,c,1);
+  else if(a==="cx"){if(!confirm("Kategorie samt Gerichten löschen?"))return;site.menu.splice(c,1)}
+  else if(a==="ca")site.menu.push({cat:"Neue Kategorie",items:[]});
+  else if(a==="ia")site.menu[c].items.push({name:"",desc:"",price:"",tag:""});
+  else if(a==="iu")mv(site.menu[c].items,i,-1);else if(a==="id")mv(site.menu[c].items,i,1);
+  else if(a==="ix")site.menu[c].items.splice(i,1);
+  drawSite()
+});
+$("#siteSave").onclick=async()=>{
+  if(me.role!=="admin"||!site)return;
+  const clean=JSON.parse(JSON.stringify(site));
+  clean.menu.forEach(c=>{c.cat=c.cat.trim();c.items=c.items.filter(it=>it.name.trim())});
+  if(clean.menu.some(c=>!c.cat)){smsg("Jede Kategorie braucht einen Namen.");return bad()}
+  const btn=$("#siteSave");btn.disabled=true;smsg("Wird gespeichert …",true);
+  const r=await siteApi({action:"save",token:me.t,settings:clean});
+  btn.disabled=false;
+  if(r.ok){site=clean;drawSite();smsg("Veröffentlicht. Die Website zeigt die Änderungen sofort.",true);audit("info","Website-Inhalt geändert","Speisekarte, Kontakt und Öffnungszeiten aktualisiert");good()}
+  else{smsg(r.error||"Speichern fehlgeschlagen. Bitte Eingaben prüfen (Namen, Kategorien nicht doppelt).");bad()}
+};
 $$("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 </script>
+<script>if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(_){}});</script>
 </body>
 </html>
