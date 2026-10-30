@@ -298,7 +298,7 @@ footer{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(43,21,2
 <footer><div class="wrap">
   <div><strong data-bind="name"></strong><br>„Echter Geschmack. Frisch vom Spieß.“</div>
   <div><span data-bind="street"></span>, <span data-bind="zipcity"></span><br><span data-bind="phone"></span></div>
-  <div><a href="#">Impressum</a> &nbsp; <a href="#">Datenschutz</a> &nbsp; <a href="/mitarbeiter">Mitarbeiter</a><br>© <span id="y"></span> <span data-bind="name"></span></div>
+  <div><a href="https://nord-verband.de/impressum">Impressum</a> &nbsp; <a href="https://nord-verband.de/datenschutz">Datenschutz</a> &nbsp; <a href="/mitarbeiter">Mitarbeiter</a><br>© Nordverband 2026</div>
 </div></footer>
 
 <script>
@@ -340,7 +340,6 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 $$("[data-bind]").forEach(e=>e.textContent=CONFIG[e.dataset.bind]);
 const tel="tel:"+CONFIG.phone.replace(/[^\d+]/g,"");
 $$("[data-tel]").forEach(a=>a.href=tel);
-$("#y").textContent=new Date().getFullYear();
 const today=(new Date().getDay()+6)%7;
 $("#hours").innerHTML=CONFIG.hours.map((h,i)=>`<li class="${i===today?"today":""}"><span>${h[0]}</span><span>${h[1]}</span></li>`).join("");
 const cats=Object.keys(CONFIG.menu);
