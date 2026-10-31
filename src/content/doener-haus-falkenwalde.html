@@ -246,10 +246,34 @@ h2::after{content:"";display:block;width:64px;height:6px;border-radius:6px;margi
 <header>
   <div class="wrap"><nav aria-label="Hauptnavigation">
     <a class="brand" href="#top"><img class="brand-logo" src="/__l5e/assets-v1/ad4272b0-9a48-498f-b9e9-904a7f414f6c/doener-haus-logo.png" alt="Döner Haus Falkenwalde Logo" width="48" height="48"><span data-bind="name">Döner Haus Falkenwalde</span></a>
-    <ul><li><a href="#speisekarte">Speisekarte</a></li><li><a href="#qualitaet">Qualität</a></li><li><a href="#bestellen">Bestellen</a></li><li><a href="#besuch">Besuch</a></li></ul>
-    <span style="display:flex;gap:.5rem"><a class="btn ghost nav-staff" href="/mitarbeiter" aria-label="Mitarbeiter-Login"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2M14.5 10H18M14.5 14H17"/></svg><span class="lbl">Mitarbeiter-Login</span></a><a class="btn pulse" href="#grossbestellung" aria-label="Großbestellung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="lbl">Großbestellung</span></a></span>
+    <ul><li><a href="#top">Start</a></li><li><a href="#speisekarte">Speisekarte</a></li><li><a href="#qualitaet">Qualität</a></li><li><a href="#bestellen">Bestellen</a></li><li><a href="#grossbestellung">Großbestellung</a></li><li><a href="#besuch">Besuch</a></li></ul>
+    <span style="display:flex;gap:.5rem"><a class="btn ghost nav-staff" href="/mitarbeiter" aria-label="Mitarbeiter-Login"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2M14.5 10H18M14.5 14H17"/></svg><span class="lbl">Mitarbeiter-Login</span></a><a class="btn pulse" href="#grossbestellung" aria-label="Großbestellung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="lbl">Großbestellung</span></a><button class="btn ghost nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileMenu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span>
   </nav></div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#top">Start</a>
+    <a href="#speisekarte">Speisekarte</a>
+    <a href="#qualitaet">Qualität</a>
+    <a href="#bestellen">Bestellen</a>
+    <a href="#grossbestellung">Großbestellung</a>
+    <a href="#besuch">Besuch</a>
+    <a href="/mitarbeiter">Mitarbeiter-Login</a>
+  </div>
 </header>
+<script>
+(function(){
+  var t=document.getElementById('navToggle'),m=document.getElementById('mobileMenu');
+  if(!t||!m)return;
+  function close(){m.hidden=true;t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Menü öffnen')}
+  t.addEventListener('click',function(){
+    var open=m.hidden;
+    m.hidden=!open;
+    t.setAttribute('aria-expanded',String(open));
+    t.setAttribute('aria-label',open?'Menü schließen':'Menü öffnen');
+  });
+  m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!t.contains(e.target))close()});
+})();
+</script>
 
 <main id="top">
 <div class="hero"><div class="wrap grid">
