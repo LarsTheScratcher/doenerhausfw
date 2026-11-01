@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MitarbeiterRouteImport } from './routes/mitarbeiter'
 import { Route as ApiPublicPanelRouteImport } from './routes/api/public/panel'
+import { Route as ApiPublicRecruitRouteImport } from './routes/api/public/recruit'
 import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 
@@ -30,6 +31,11 @@ const ApiPublicPanelRoute = ApiPublicPanelRouteImport.update({
   path: '/api/public/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRecruitRoute = ApiPublicRecruitRouteImport.update({
+  id: '/api/public/recruit',
+  path: '/api/public/recruit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSiteRoute = ApiPublicSiteRouteImport.update({
   id: '/api/public/site',
   path: '/api/public/site',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
+  '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
+  '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
@@ -60,6 +68,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
+  '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
 }
@@ -69,6 +78,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/panel'
+    | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
   fileRoutesByTo: FileRoutesByTo
@@ -76,6 +86,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/panel'
+    | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
   id:
@@ -83,6 +94,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/panel'
+    | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
   fileRoutesById: FileRoutesById
@@ -91,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MitarbeiterRoute: typeof MitarbeiterRoute
   ApiPublicPanelRoute: typeof ApiPublicPanelRoute
+  ApiPublicRecruitRoute: typeof ApiPublicRecruitRoute
   ApiPublicSiteRoute: typeof ApiPublicSiteRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
 }
@@ -118,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/recruit': {
+      id: '/api/public/recruit'
+      path: '/api/public/recruit'
+      fullPath: '/api/public/recruit'
+      preLoaderRoute: typeof ApiPublicRecruitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/site': {
       id: '/api/public/site'
       path: '/api/public/site'
@@ -139,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MitarbeiterRoute: MitarbeiterRoute,
   ApiPublicPanelRoute: ApiPublicPanelRoute,
+  ApiPublicRecruitRoute: ApiPublicRecruitRoute,
   ApiPublicSiteRoute: ApiPublicSiteRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,
 }
