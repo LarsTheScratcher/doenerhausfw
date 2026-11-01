@@ -11,3 +11,5 @@
 - Pages are the user's self-contained HTML files in src/content, served raw via server route handlers; why: preserves their scripts/styles exactly.
 - Staff logins live in Cloud tables staff_accounts/staff_sessions, accessed only via /api/public/staff (server-side hash check, admin token for changes); why: logins must work on every device.
 - Internal reviews, advertising campaigns and support requests use one site_settings key per entry via a session-verified panel endpoint; why: reuse durable storage without exposing private requests or overwriting unrelated concurrent edits.
+
+- Recruitment configuration uses a dedicated site_settings key; public responses omit webhook URLs, submissions require a same-origin form cookie/token, and admin changes verify staff sessions; why: preserve the HTML integration without exposing private destinations.

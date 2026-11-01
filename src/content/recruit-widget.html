@@ -1,0 +1,471 @@
+<!-- Bewerbungsmenü + Werbebanner + Anfrage. Wird serverseitig vor </body> eingefügt (siehe src/routes/index.tsx). -->
+<style>
+/* ===== Recruit: Banner, Bewerbungsmenü, Anfrage ===== */
+@property --rcA{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes rcSpin{to{--rcA:360deg}}
+@keyframes rcFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes rcIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rcOut{to{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes rcFade{from{opacity:0}to{opacity:1}}
+@keyframes rcFadeOut{to{opacity:0}}
+@keyframes rcFromR{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes rcFromL{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes rcCard{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes rcBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rcDraw{to{stroke-dashoffset:0}}
+@keyframes rcPop{0%{transform:scale(0)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes rcPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,178,50,.55)}50%{box-shadow:0 0 0 9px rgba(240,178,50,0)}}
+@keyframes rcShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes rcSpinAround{to{transform:rotate(360deg)}}
+
+/* Navigation: wegen des zusätzlichen Menüpunkts früher kompakt */
+body{overflow-x:clip}
+.mobile-menu[hidden]{display:none!important}
+@media(max-width:560px){header nav{padding-left:.6rem;gap:.35rem}.brand{min-width:0;flex:1}.brand span{white-space:normal;font-size:.82rem}.brand-logo{width:38px;height:38px;flex:none}.nav-toggle,.nav-staff,.btn.pulse{min-width:40px;padding:0 .6rem}nav>span{gap:.25rem!important;flex:none}}
+@media(max-width:1440px){.nav-staff .lbl{display:none}.nav-staff .ic{margin:0}.nav-staff{padding:0 .9rem}}
+@media(max-width:1180px){nav ul{gap:.8rem}nav ul a{font-size:.88rem}}
+@media(max-width:1200px){nav ul{display:none}.nav-toggle{display:inline-flex}}
+
+@media(min-width:1021px) and (max-width:1200px){.mobile-menu:not([hidden]){display:flex}}
+/* --- Banner --- */
+.rc-banner{margin:.9rem auto 0;max-width:1180px;padding:0 clamp(.75rem,3vw,2rem)}
+.rc-banner[hidden]{display:none}
+.rc-shell{position:relative;border-radius:28px;padding:2px;background:conic-gradient(from var(--rcA),var(--sumac),var(--saffron),#8CA550,var(--saffron),var(--sumac));animation:rcSpin 6s linear infinite;box-shadow:0 14px 40px -18px rgba(163,32,43,.55)}
+.rc-inner{position:relative;overflow:hidden;border-radius:26px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rc-inner::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 120% at 0% 0%,rgba(163,32,43,.22),transparent 70%),radial-gradient(40% 120% at 100% 100%,rgba(240,178,50,.28),transparent 70%);pointer-events:none}
+.rc-stack{display:grid;position:relative}
+.rc-slide{grid-area:1/1;display:flex;align-items:center;gap:1.1rem;padding:1rem 3.4rem 1.15rem 1.2rem;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.rc-slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.rc-slide.prev{transform:translateX(-30px)}
+.rc-ico{flex:none;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:1.9rem;background:linear-gradient(160deg,var(--saffron),#E8731A);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 8px 20px -6px rgba(232,115,26,.7);animation:rcFloat 4s ease-in-out infinite}
+.rc-txt{min-width:0;flex:1}
+.rc-txt b{display:block;font:800 clamp(1.15rem,2.4vw,1.5rem)/1.15 var(--display);letter-spacing:-.02em}
+.rc-txt span{display:block;color:var(--muted);font-size:.98rem;margin-top:.2rem}
+.rc-acts{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}
+.rc-acts .btn{min-height:44px;white-space:nowrap;width:auto}
+.rc-acts .btn.ghost{padding:0 1.1rem}
+.rc-x{position:absolute;top:.55rem;right:.6rem;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--rim);background:var(--glass);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .25s,background .2s}
+.rc-x:hover{transform:rotate(90deg) scale(1.08);background:var(--glass-strong)}
+.rc-dots{position:absolute;left:1.2rem;bottom:.45rem;display:flex;gap:.35rem;z-index:2}
+.rc-dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .35s,background .35s}
+.rc-dots button[aria-current=true]{width:24px;background:var(--sumac)}
+.rc-time{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--sumac),var(--saffron));transform-origin:0 50%;transform:scaleX(0)}
+.rc-time.run{animation:rcBar var(--rcT,6s) linear forwards}
+.rc-banner.hold .rc-time{animation-play-state:paused}
+@media(max-width:760px){.rc-slide{flex-wrap:wrap;padding:1rem 3rem 1.6rem 1rem}.rc-acts{width:100%;justify-content:flex-start}.rc-ico{width:48px;height:48px;font-size:1.5rem;border-radius:16px}}
+
+/* --- Dialoge --- */
+dialog.rc-dlg{border:0;padding:0;margin:0;background:transparent;color:var(--ink);max-width:none;max-height:none;width:100%;height:100%;overflow:hidden}
+dialog.rc-dlg[open]{display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + .8rem) .8rem calc(env(safe-area-inset-bottom,0px) + .8rem)}
+dialog.rc-dlg::backdrop{background:radial-gradient(60% 60% at 50% 40%,rgba(163,32,43,.35),rgba(15,6,8,.72));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rcFade .35s both}
+dialog.rc-dlg.out::backdrop{animation:rcFadeOut .25s both}
+.rc-card{position:relative;width:min(720px,100%);max-height:calc(100dvh - 1.6rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;border-radius:32px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--rim);box-shadow:inset 0 1.5px 0 var(--rim),0 40px 90px -30px rgba(0,0,0,.65);overflow:hidden;animation:rcIn .55s cubic-bezier(.2,1.2,.3,1) both}
+dialog.rc-dlg.out .rc-card{animation:rcOut .25s ease both}
+.rc-card.narrow{width:min(560px,100%)}
+.rc-card::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 40% at 0% 0%,rgba(163,32,43,.2),transparent 70%),radial-gradient(50% 40% at 100% 100%,rgba(240,178,50,.22),transparent 70%);pointer-events:none}
+.rc-head{position:relative;padding:1.25rem 1.5rem .9rem;display:flex;align-items:center;gap:.9rem}
+.rc-head h2{font-size:clamp(1.4rem,3.4vw,1.9rem);max-width:none}
+.rc-head h2::after{display:none}
+.rc-head p{margin:.15rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.4}
+.rc-head>div{flex:1;min-width:0}
+.rc-close{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--rim);background:var(--glass);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .25s}
+.rc-close:hover{transform:rotate(90deg) scale(1.08)}
+.rc-prog{position:relative;padding:0 1.5rem .4rem}
+.rc-steps{display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:.2rem}
+.rc-steps::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--line)}
+.rc-fill{position:absolute;left:14px;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:linear-gradient(90deg,var(--sumac),var(--saffron));width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.rc-st{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .85rem var(--body);background:var(--bg);border:2px solid var(--line);color:var(--muted);transition:background .4s,border-color .4s,color .4s,transform .4s}
+.rc-st.on{border-color:var(--saffron);color:var(--ink);transform:scale(1.15);animation:rcPulse 1.8s infinite}
+.rc-st.done{background:var(--sumac);border-color:var(--sumac);color:var(--on-sumac)}
+.rc-st.done svg{animation:rcPop .4s both}
+.rc-labels{display:flex;justify-content:space-between;font-size:.74rem;font-weight:600;color:var(--muted);padding:0 0 .2rem}
+.rc-labels span{width:60px;text-align:center;margin:0 -15px}
+.rc-labels span.on{color:var(--ink)}
+.rc-body{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:.6rem 1.5rem 1rem;flex:1}
+.rc-step{display:none}
+.rc-step.on{display:block}
+.rc-step.fwd{animation:rcFromR .45s cubic-bezier(.2,.8,.2,1) both}
+.rc-step.back{animation:rcFromL .45s cubic-bezier(.2,.8,.2,1) both}
+.rc-foot{position:relative;display:flex;gap:.7rem;align-items:center;justify-content:space-between;padding:.9rem 1.5rem calc(1.1rem + 0px);border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.rc-foot .btn{width:auto;min-width:120px}
+.rc-foot .btn.ghost{min-width:0}
+.rc-msg{flex:1;text-align:center;font-weight:600;font-size:.9rem;color:var(--sumac);min-height:1.3em}
+.rc-msg.ok{color:#2E7D32}
+.rc-form{display:contents}
+.rc-card.shake{animation:rcShake .45s}
+
+/* Stellen-Karten */
+.rc-pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.rc-pc{position:relative;text-align:left;cursor:pointer;border-radius:24px;padding:1.1rem 1.1rem 1.15rem;border:1.5px solid var(--rim);background:var(--glass);color:var(--ink);font:inherit;opacity:0;animation:rcCard .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*90ms + 120ms);transition:transform .3s cubic-bezier(.2,1.4,.4,1),border-color .25s,box-shadow .3s,background .3s;overflow:hidden;min-height:150px}
+.rc-pc::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .7s}
+.rc-pc:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 34px -16px rgba(163,32,43,.55)}
+.rc-pc:hover::after{left:130%}
+.rc-pc .e{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;font-size:1.7rem;background:var(--glass-strong);margin-bottom:.7rem;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.rc-pc:hover .e{transform:scale(1.18) rotate(-8deg)}
+.rc-pc b{display:block;font:800 1.2rem/1.15 var(--display)}
+.rc-pc span.d{display:block;font-size:.9rem;color:var(--muted);margin-top:.3rem;line-height:1.35}
+.rc-pc .ck{position:absolute;top:.8rem;right:.8rem;width:28px;height:28px;border-radius:50%;background:var(--sumac);color:var(--on-sumac);display:grid;place-items:center;transform:scale(0)}
+.rc-pc[aria-checked=true]{border-color:var(--sumac);background:linear-gradient(160deg,color-mix(in srgb,var(--sumac) 16%,var(--glass)),var(--glass));box-shadow:0 0 0 3px color-mix(in srgb,var(--sumac) 28%,transparent),0 18px 34px -16px rgba(163,32,43,.6)}
+.rc-pc[aria-checked=true] .ck{animation:rcPop .45s forwards}
+
+/* Felder */
+.rc-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+@media(max-width:560px){.rc-g2{grid-template-columns:1fr}}
+.rc-f{margin-bottom:.95rem;position:relative}
+.rc-f label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .3rem}
+.rc-f input,.rc-f textarea{transition:border-color .2s,box-shadow .25s,transform .2s}
+.rc-f input:focus,.rc-f textarea:focus{border-color:var(--sumac);box-shadow:0 0 0 4px color-mix(in srgb,var(--sumac) 20%,transparent);outline:none;transform:translateY(-1px)}
+.rc-f input:focus-visible,.rc-f textarea:focus-visible{border-radius:14px}
+.rc-pc:focus-visible{border-radius:24px}
+.rc-x:focus-visible,.rc-close:focus-visible{border-radius:50%}
+.rc-dots button:focus-visible{border-radius:99px}
+.rc-acts .btn:focus-visible,.rc-foot .btn:focus-visible,.rc-done .btn:focus-visible{border-radius:999px}
+.rc-f.bad input,.rc-f.bad textarea{border-color:var(--sumac);animation:rcShake .4s}
+.rc-f .cnt{position:absolute;right:.7rem;bottom:.45rem;font-size:.75rem;color:var(--muted);pointer-events:none}
+.rc-f textarea{resize:vertical;min-height:110px;padding-bottom:1.4rem}
+.rc-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.rc-chip{position:relative}
+.rc-chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.rc-chip span{display:inline-flex;align-items:center;min-height:42px;padding:0 1.1rem;border-radius:999px;border:1.5px solid var(--rim);background:var(--glass);font-weight:600;font-size:.92rem;cursor:pointer;transition:transform .2s cubic-bezier(.2,1.5,.4,1),background .25s,border-color .25s,color .25s}
+.rc-chip span:hover{transform:translateY(-2px)}
+.rc-chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:scale(1.05)}
+.rc-chip input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:2px}
+.rc-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* Zusammenfassung */
+.rc-sum{border-radius:22px;border:1px solid var(--rim);background:var(--glass);overflow:hidden}
+.rc-sum div{display:grid;grid-template-columns:130px 1fr;gap:.8rem;padding:.7rem 1rem;border-top:1px solid var(--line);opacity:0;animation:rcFromR .4s both;animation-delay:calc(var(--i)*60ms)}
+.rc-sum div:first-child{border-top:0}
+.rc-sum dt{color:var(--muted);font-size:.88rem;font-weight:600}
+.rc-sum dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:520px){.rc-sum div{grid-template-columns:1fr;gap:.1rem}}
+.rc-note{font-size:.82rem;color:var(--muted);margin:.8rem 0 0}
+
+/* Erfolg */
+.rc-done{display:none;text-align:center;padding:2.2rem 1.5rem 2.4rem;position:relative}
+.rc-card.sent .rc-done{display:block}
+.rc-card.sent .rc-head,.rc-card.sent .rc-prog,.rc-card.sent .rc-body,.rc-card.sent .rc-foot,.rc-card.sent .rc-form{display:none}
+.rc-badge{width:96px;height:96px;margin:0 auto 1.1rem;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#3DDC84,#1E9E57);box-shadow:0 0 0 10px rgba(46,204,113,.18),0 18px 40px -12px rgba(30,158,87,.7);animation:rcPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.rc-badge path{stroke-dasharray:44;stroke-dashoffset:44;animation:rcDraw .6s .35s ease forwards}
+.rc-done h3{font:800 clamp(1.7rem,5vw,2.3rem)/1.1 var(--display)}
+.rc-done p{color:var(--muted);max-width:42ch;margin:.7rem auto 1.4rem}
+.rc-done .btn{width:auto;min-width:180px}
+.rc-conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.rc-spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:rcSpinAround .7s linear infinite;margin-right:.5rem}
+.rc-closed{text-align:center;padding:2rem 1rem}
+.rc-closed .big{font-size:3rem;animation:rcFloat 3.5s ease-in-out infinite;display:inline-block}
+
+@media(max-width:560px){.rc-head{padding:1rem 1rem .7rem}.rc-prog,.rc-body{padding-left:1rem;padding-right:1rem}.rc-foot{padding:.8rem 1rem 1rem}.rc-card{border-radius:26px}.rc-labels span{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.rc-shell,.rc-ico,.rc-pc,.rc-card,.rc-step,.rc-sum div,.rc-badge,.rc-st.on,.rc-closed .big{animation:none!important;opacity:1!important;transform:none!important}.rc-badge path{animation:none;stroke-dashoffset:0}.rc-slide,.rc-fill{transition:none}.rc-time{display:none}.rc-pc[aria-checked=true] .ck{transform:scale(1);animation:none}}
+</style>
+
+<div class="rc-banner" id="rcBanner" hidden aria-label="Aktuelles vom Döner Haus" role="region">
+  <div class="rc-shell"><div class="rc-inner">
+    <div class="rc-stack" id="rcStack" aria-live="polite"></div>
+    <button class="rc-x" id="rcX" type="button" aria-label="Banner schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="rc-dots" id="rcDots"></div>
+    <div class="rc-time" id="rcTime"></div>
+  </div></div>
+</div>
+
+<dialog class="rc-dlg" id="rcApply" aria-labelledby="rcAT">
+  <div class="rc-card" id="rcACard">
+    <canvas class="rc-conf" id="rcConf" aria-hidden="true"></canvas>
+    <div class="rc-head">
+      <div><h2 id="rcAT">Jetzt bewerben</h2><p id="rcAW"></p></div>
+      <button class="rc-close" type="button" data-rc-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <form class="rc-form" id="rcForm" novalidate>
+      <div class="rc-prog" id="rcProg">
+        <div class="rc-steps" id="rcSteps"><div class="rc-fill" id="rcFill"></div></div>
+        <div class="rc-labels" id="rcLabels"></div>
+      </div>
+      <div class="rc-body" id="rcBody">
+        <div class="rc-step" data-s="0"><div class="rc-pos" id="rcPos" role="radiogroup" aria-label="Stelle wählen"></div></div>
+        <div class="rc-step" data-s="1">
+          <div class="rc-g2">
+            <div class="rc-f"><label for="aName">Vor- und Nachname</label><input id="aName" maxlength="80" autocomplete="name" required></div>
+            <div class="rc-f"><label for="aAge">Alter</label><input id="aAge" type="number" inputmode="numeric" min="14" max="99" required></div>
+          </div>
+          <div class="rc-g2">
+            <div class="rc-f"><label for="aDisc">Discord-Name</label><input id="aDisc" maxlength="40" placeholder="z. B. nutzername" autocomplete="off" required></div>
+            <div class="rc-f"><label for="aTel">Telefon</label><input id="aTel" type="tel" maxlength="40" autocomplete="tel" required></div>
+          </div>
+        </div>
+        <div class="rc-step" data-s="2">
+          <div class="rc-f"><label for="aMot">Warum möchtest du bei uns arbeiten?</label><textarea id="aMot" maxlength="1000" required></textarea><span class="cnt" id="aMotC">0/1000</span></div>
+          <div class="rc-f"><label for="aExp">Erfahrung (optional)</label><textarea id="aExp" maxlength="600" style="min-height:80px"></textarea><span class="cnt" id="aExpC">0/600</span></div>
+          <div class="rc-f"><label id="lbStart">Frühester Start</label><div class="rc-chips" role="radiogroup" aria-labelledby="lbStart" id="aStart"></div></div>
+          <div class="rc-f"><label id="lbHours">Verfügbarkeit</label><div class="rc-chips" role="radiogroup" aria-labelledby="lbHours" id="aHours"></div></div>
+          <input class="rc-hp" id="aHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <div class="rc-step" data-s="3"><dl class="rc-sum" id="rcSum"></dl><p class="rc-note">Mit dem Absenden stimmst du zu, dass wir deine Angaben zur Bearbeitung der Bewerbung verarbeiten. Deine Angaben werden über Discord an unser Team gesendet. <a href="https://nord-verband.de/datenschutz" target="_blank" rel="noopener">Datenschutz</a>.</p></div>
+      </div>
+      <div class="rc-foot">
+        <button class="btn ghost" type="button" id="rcBack">Zurück</button>
+        <div class="rc-msg" id="rcMsg" role="status" aria-live="polite"></div>
+        <button class="btn" type="button" id="rcNext">Weiter</button>
+      </div>
+    </form>
+    <div class="rc-done" id="rcDone">
+      <div class="rc-badge"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Bewerbung gesendet!</h3>
+      <p id="rcDoneT">Danke für dein Interesse. Wir melden uns bald bei dir.</p>
+      <button class="btn" type="button" data-rc-close>Fertig</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rc-dlg" id="rcReq" aria-labelledby="rcQT">
+  <div class="rc-card narrow" id="rcQCard">
+    <div class="rc-head">
+      <div><h2 id="rcQT">Anfrage senden</h2><p>Schreib uns kurz, worum es geht. Wir melden uns.</p></div>
+      <button class="rc-close" type="button" data-rc-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <form class="rc-form" id="rcQForm" novalidate>
+      <div class="rc-body">
+        <div class="rc-f"><label for="qSub">Betreff</label><input id="qSub" maxlength="100"></div>
+        <div class="rc-g2">
+          <div class="rc-f"><label for="qName">Name</label><input id="qName" maxlength="80" autocomplete="name" required></div>
+          <div class="rc-f"><label for="qCon">E-Mail oder Telefon</label><input id="qCon" maxlength="80" autocomplete="email" required></div>
+        </div>
+        <div class="rc-f"><label for="qDisc">Discord-Name (optional)</label><input id="qDisc" maxlength="40" autocomplete="off"></div>
+        <div class="rc-f"><label for="qMsg">Nachricht</label><textarea id="qMsg" maxlength="1000" required></textarea><span class="cnt" id="qMsgC">0/1000</span></div>
+        <p class="rc-note">Deine Nachricht wird über Discord an unser Team gesendet. <a href="https://nord-verband.de/datenschutz" target="_blank" rel="noopener">Datenschutz</a>.</p><input class="rc-hp" id="qHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <div class="rc-foot"><button class="btn ghost" type="button" data-rc-close>Abbrechen</button><div class="rc-msg" id="qMsgS" role="status" aria-live="polite"></div><button class="btn" type="submit" id="qSend">Senden</button></div>
+    </form>
+    <div class="rc-done" id="qDone">
+      <div class="rc-badge"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Anfrage gesendet!</h3><p>Danke, wir haben deine Nachricht erhalten und melden uns bald.</p>
+      <button class="btn" type="button" data-rc-close>Fertig</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(()=>{
+"use strict";
+const D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const PHONE=()=>{try{return CONFIG.phone}catch(_){return""}};
+let cfg=/*__RECRUIT__*/null;
+const CHK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---------- Dialog-Helfer ---------- */
+let lastFocus=null;
+function openDlg(d){lastFocus=D.activeElement;D.documentElement.style.overflow="hidden";d.classList.remove("out");d.showModal();}
+function closeDlg(d){
+  if(!d.open)return;
+  const fin=()=>{d.close();d.classList.remove("out");};
+  if(RM){fin();return}
+  d.classList.add("out");setTimeout(fin,240);
+}
+$$("dialog.rc-dlg").forEach(d=>{
+  d.addEventListener("close",()=>{if(!$$("dialog.rc-dlg[open]").length)D.documentElement.style.overflow="";if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(_){}});
+  d.addEventListener("cancel",e=>{e.preventDefault();closeDlg(d)});
+  d.addEventListener("click",e=>{if(e.target===d)closeDlg(d)});
+  d.querySelectorAll("[data-rc-close]").forEach(b=>b.addEventListener("click",()=>closeDlg(d)));
+});
+const msg=(el,t,ok)=>{el.textContent=t||"";el.classList.toggle("ok",!!ok)};
+const shake=c=>{c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")};
+
+/* ---------- Banner ---------- */
+const banner=$("#rcBanner");
+let slides=[],cur=0,timer=null,HOLD=false;
+const SLIDE_MS=6500;
+function buildBanner(){
+  slides=[];
+  if(!cfg)return;
+  if(cfg.banner&&cfg.banner.on&&cfg.applyOpen)slides.push({k:"job",ico:"🥙",title:cfg.banner.title,text:cfg.banner.text,cta:cfg.banner.cta});
+  (cfg.campaigns||[]).forEach(c=>slides.push({k:"ad",ico:"📣",title:c.title,text:c.text,cta:"Anfrage senden"}));
+  if(!slides.length||sessionStorage.getItem("rcBannerX")){banner.hidden=true;return}
+  const hdr=$("header");if(hdr&&banner.previousElementSibling!==hdr)hdr.after(banner);
+  $("#rcStack").innerHTML=slides.map((s,i)=>{
+    const primary=s.k==="job"?`<button class="btn" type="button" data-apply tabindex="${i?-1:0}">${esc(s.cta)}</button>`:(cfg.requestEnabled?`<button class="btn" type="button" data-adreq="${esc(s.title)}" tabindex="${i?-1:0}">${esc(s.cta)}</button>`:"");
+    const second=s.k==="job"&&cfg.requestEnabled?`<button class="btn ghost" type="button" data-adreq="" tabindex="${i?-1:0}">Anfrage</button>`:"";
+    return `<div class="rc-slide${i===0?" on":""}" data-i="${i}" ${i?'aria-hidden="true"':""}><div class="rc-ico" aria-hidden="true">${s.ico}</div><div class="rc-txt"><b>${esc(s.title)}</b><span>${esc(s.text)}</span></div><div class="rc-acts">${primary}${second}</div></div>`;
+  }).join("");
+  $("#rcDots").innerHTML=slides.length>1?slides.map((_,i)=>`<button type="button" aria-label="Meldung ${i+1}" aria-current="${i===0}" data-d="${i}"></button>`).join(""):"";
+  banner.hidden=false;cur=0;runBar();loop();
+}
+function go(n){
+  if(slides.length<2)return;
+  const old=cur;cur=(n+slides.length)%slides.length;
+  $$(".rc-slide").forEach((el,i)=>{
+    el.classList.toggle("on",i===cur);el.classList.toggle("prev",i===old&&i!==cur);
+    el.setAttribute("aria-hidden",i===cur?"false":"true");
+    el.querySelectorAll("button").forEach(b=>b.tabIndex=i===cur?0:-1);
+  });
+  $$("#rcDots button").forEach((b,i)=>b.setAttribute("aria-current",i===cur));
+  runBar();
+}
+function runBar(){const t=$("#rcTime");t.classList.remove("run");void t.offsetWidth;t.style.setProperty("--rcT",SLIDE_MS+"ms");if(slides.length>1)t.classList.add("run")}
+function loop(){clearTimeout(timer);if(slides.length<2||RM)return;timer=setTimeout(()=>{if(HOLD||D.hidden)loop();else{go(cur+1);loop()}},SLIDE_MS)}
+banner.addEventListener("mouseenter",()=>{HOLD=true;banner.classList.add("hold")});
+banner.addEventListener("mouseleave",()=>{HOLD=false;banner.classList.remove("hold")});
+banner.addEventListener("focusin",()=>{HOLD=true;banner.classList.add("hold")});
+banner.addEventListener("focusout",()=>{HOLD=false;banner.classList.remove("hold")});
+$("#rcDots").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){go(+b.dataset.d);loop()}});
+$("#rcX").addEventListener("click",()=>{try{sessionStorage.setItem("rcBannerX","1")}catch(_){}banner.style.transition="opacity .3s,transform .3s";banner.style.opacity="0";banner.style.transform="translateY(-10px)";setTimeout(()=>banner.hidden=true,300)});
+
+/* ---------- Bewerbungsmenü ---------- */
+const A={step:0,pos:null,t0:0,busy:false,sent:0};
+const LABELS=["Stelle","Du","Profil","Prüfen"];
+const STARTS=["Sofort","In 2 Wochen","In 1 Monat","Nach Absprache"];
+const HOURS=["Vollzeit","Teilzeit","Minijob","Nur Wochenende"];
+const apply=$("#rcApply"),card=$("#rcACard");
+function chips(id,name,list){$(id).innerHTML=list.map((v,i)=>`<label class="rc-chip"><input type="radio" name="${name}" value="${esc(v)}" ${i===list.length-1&&name==="aStart"?"checked":""}><span>${esc(v)}</span></label>`).join("")}
+chips("#aStart","aStart",STARTS);chips("#aHours","aHours",HOURS);
+$("#rcSteps").insertAdjacentHTML("beforeend",LABELS.map((_,i)=>`<div class="rc-st" data-n="${i}">${i+1}</div>`).join(""));
+$("#rcLabels").innerHTML=LABELS.map((l,i)=>`<span data-n="${i}">${l}</span>`).join("");
+function paintSteps(){
+  $$(".rc-st").forEach((e,i)=>{e.classList.toggle("on",i===A.step);e.classList.toggle("done",i<A.step);e.innerHTML=i<A.step?CHK:String(i+1)});
+  $$("#rcLabels span").forEach((e,i)=>e.classList.toggle("on",i===A.step));
+  $("#rcFill").style.width=`calc((100% - 28px) * ${A.step/(LABELS.length-1)})`;
+}
+function drawPositions(){
+  const ps=(cfg&&cfg.positions)||[];
+  $("#rcPos").innerHTML=ps.map((p,i)=>`<button type="button" class="rc-pc" role="radio" aria-checked="${A.pos===p.title}" style="--i:${i}" data-p="${esc(p.title)}"><span class="e" aria-hidden="true">${esc(p.icon||"🥙")}</span><b>${esc(p.title)}</b><span class="d">${esc(p.desc||"")}</span><span class="ck">${CHK}</span></button>`).join("");
+}
+$("#rcPos").addEventListener("click",e=>{
+  const b=e.target.closest(".rc-pc");if(!b)return;
+  A.pos=b.dataset.p;$$(".rc-pc").forEach(x=>x.setAttribute("aria-checked",x===b));
+  msg($("#rcMsg"),"");
+  setTimeout(()=>{if(A.step===0&&A.pos)show(1)},RM?0:380);
+});
+function show(n,dir){
+  const prev=A.step;A.step=Math.max(0,Math.min(LABELS.length-1,n));
+  const d=dir||(A.step>=prev?"fwd":"back");
+  $$(".rc-step").forEach(s=>{const on=+s.dataset.s===A.step;s.classList.remove("on","fwd","back");if(on){void s.offsetWidth;s.classList.add("on",d)}});
+  paintSteps();
+  $("#rcBack").style.visibility=A.step?"visible":"hidden";
+  const last=A.step===LABELS.length-1;
+  $("#rcNext").innerHTML=last?"Bewerbung senden":"Weiter";
+  $("#rcNext").style.display=A.step===0?"none":"";
+  card.querySelector(".rc-foot").style.display=A.step===0?"none":"";
+  msg($("#rcMsg"),"");
+  if(last)drawSummary();
+  $("#rcBody").scrollTop=0;
+  const f=$(`.rc-step.on input:not([type=radio]):not(.rc-hp),.rc-step.on textarea`);if(f&&!RM&&A.step!==0)setTimeout(()=>f.focus({preventScroll:true}),460);
+}
+const val=id=>($(id).value||"").trim();
+const chosen=n=>{const c=$(`input[name=${n}]:checked`);return c?c.value:""};
+function bad(el,t){const f=el.closest(".rc-f");f.classList.remove("bad");void f.offsetWidth;f.classList.add("bad");el.focus();msg($("#rcMsg"),t);shake(card);return false}
+function check(step){
+  if(step===0){if(!A.pos){msg($("#rcMsg"),"Bitte wähle eine Stelle.");shake(card);return false}return true}
+  if(step===1){
+    if(val("#aName").length<2)return bad($("#aName"),"Bitte gib deinen Namen an.");
+    const age=+val("#aAge");if(!(age>=14&&age<=99))return bad($("#aAge"),"Bitte gib ein gültiges Alter an (ab 14).");
+    if(!val("#aDisc"))return bad($("#aDisc"),"Bitte gib deinen Discord-Namen an.");
+    if(val("#aTel").length<3)return bad($("#aTel"),"Bitte gib eine Telefonnummer an.");
+    return true;
+  }
+  if(step===2){if(val("#aMot").length<10)return bad($("#aMot"),"Erzähl uns kurz (mind. 10 Zeichen), warum du dabei sein willst.");return true}
+  return true;
+}
+function drawSummary(){
+  const rows=[["Stelle",A.pos],["Name",val("#aName")],["Alter",val("#aAge")],["Discord",val("#aDisc")],["Telefon",val("#aTel")],["Start",chosen("aStart")],["Verfügbarkeit",chosen("aHours")||"–"],["Motivation",val("#aMot")],["Erfahrung",val("#aExp")||"–"]];
+  $("#rcSum").innerHTML=rows.map((r,i)=>`<div style="--i:${i}"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("");
+}
+$("#rcNext").addEventListener("click",()=>{
+  if(!check(A.step))return;
+  if(A.step<LABELS.length-1)return show(A.step+1);
+  submitApply();
+});
+$("#rcBack").addEventListener("click",()=>show(A.step-1));
+$("#rcForm").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"){e.preventDefault();if(A.step>0)$("#rcNext").click()}});
+D.addEventListener("input",e=>{
+  const t=e.target;const map={aMot:"aMotC",aExp:"aExpC",qMsg:"qMsgC"};
+  if(map[t.id]){$("#"+map[t.id]).textContent=t.value.length+"/"+t.maxLength}
+  const f=t.closest&&t.closest(".rc-f");if(f)f.classList.remove("bad");
+});
+async function post(body){
+  try{const r=await fetch("/api/public/recruit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,submissionToken:cfg?.submissionToken||""})});return{ok:r.ok,status:r.status,...await r.json().catch(()=>({}))}}
+  catch(_){return{ok:false,status:0,error:"Keine Verbindung."}}
+}
+async function submitApply(){
+  if(A.busy)return;
+  let last=0;try{last=+localStorage.getItem("rcLastApply")||0}catch(_){}
+  if(Date.now()-last<60000){msg($("#rcMsg"),"Bitte warte kurz, bevor du erneut sendest.");return shake(card)}
+  A.busy=true;const btn=$("#rcNext");btn.disabled=true;btn.innerHTML='<span class="rc-spin"></span>Sende …';msg($("#rcMsg"),"");
+  const r=await post({action:"apply",position:A.pos,name:val("#aName"),age:+val("#aAge"),discord:val("#aDisc"),phone:val("#aTel"),motivation:val("#aMot"),experience:val("#aExp"),start:chosen("aStart"),hours:chosen("aHours"),hp:$("#aHp").value,t:Date.now()-A.t0});
+  A.busy=false;btn.disabled=false;btn.innerHTML="Bewerbung senden";
+  if(r.ok){
+    try{localStorage.setItem("rcLastApply",String(Date.now()))}catch(_){}
+    $("#rcDoneT").textContent="Danke, "+val("#aName").split(" ")[0]+"! Deine Bewerbung als "+A.pos+" ist bei uns eingegangen. Wir melden uns bald bei dir.";
+    card.classList.add("sent");$("#rcForm").reset();A.pos=null;confetti();
+  }else{
+    const p=PHONE();msg($("#rcMsg"),(r.error||"Senden fehlgeschlagen.")+(r.status===503||r.status===502||r.status===0?" Ruf uns gern an: "+p:""));shake(card);
+  }
+}
+function openApply(){
+  if(!cfg)return;
+  card.classList.remove("sent");
+  const body=$("#rcBody"),foot=card.querySelector(".rc-foot"),prog=$("#rcProg");
+  const oldC=$("#rcClosed");if(oldC)oldC.remove();
+  const open=cfg.applyOpen&&cfg.applyEnabled;
+  $("#rcAW").textContent=cfg.welcome||"";
+  if(!open){
+    $$(".rc-step").forEach(s=>s.classList.remove("on"));
+    $("#rcPos").innerHTML="";
+    const p=PHONE();
+    body.insertAdjacentHTML("afterbegin",`<div class="rc-closed" id="rcClosed"><span class="big">🔒</span><h3 style="font:800 1.5rem var(--display)">${cfg.applyOpen?"Bewerbungen sind noch nicht freigeschaltet":"Gerade keine offenen Stellen"}</h3><p class="lead" style="margin:.6rem auto 0">${cfg.applyOpen?"Bitte ruf uns kurz an:":"Schau bald wieder vorbei oder ruf uns an:"} <b>${esc(p)}</b></p></div>`);
+    foot.style.display="none";prog.style.display="none";
+  }else{
+    const c=$("#rcClosed");if(c)c.remove();prog.style.display="";
+    A.step=0;A.pos=null;A.t0=Date.now();drawPositions();show(0,"fwd");
+  }
+  openDlg(apply);
+}
+/* ---------- Anfrage ---------- */
+const req=$("#rcReq"),qcard=$("#rcQCard");
+function openReq(subject){
+  qcard.classList.remove("sent");$("#qSub").value=subject||"";msg($("#qMsgS"),"");
+  req.dataset.t0=Date.now();openDlg(req);
+  setTimeout(()=>{(subject?$("#qName"):$("#qSub")).focus({preventScroll:true})},RM?0:350);
+}
+$("#rcQForm").addEventListener("submit",async e=>{
+  e.preventDefault();const s=$("#qMsgS");
+  const g=id=>($(id).value||"").trim();
+  const f=[["#qName","Bitte gib deinen Namen an."],["#qCon","Bitte gib eine Kontaktmöglichkeit an."],["#qMsg","Bitte schreib eine Nachricht."]].find(x=>!g(x[0]));
+  if(f){const el=$(f[0]);el.closest(".rc-f").classList.add("bad");el.focus();msg(s,f[1]);return shake(qcard)}
+  let last=0;try{last=+localStorage.getItem("rcLastReq")||0}catch(_){}if(Date.now()-last<60000){msg(s,"Bitte warte kurz, bevor du erneut sendest.");return shake(qcard)}
+  const b=$("#qSend");b.disabled=true;b.innerHTML='<span class="rc-spin"></span>Sende …';
+  const r=await post({action:"adrequest",subject:g("#qSub"),name:g("#qName"),contact:g("#qCon"),discord:g("#qDisc"),message:g("#qMsg"),hp:$("#qHp").value,t:Date.now()-(+req.dataset.t0||0)});
+  b.disabled=false;b.textContent="Senden";
+  if(r.ok){try{localStorage.setItem("rcLastReq",String(Date.now()))}catch(_){}qcard.classList.add("sent");$("#rcQForm").reset();$("#qMsgC").textContent="0/1000"}
+  else{msg(s,(r.error||"Senden fehlgeschlagen.")+(r.status===503||r.status===0?" Ruf uns gern an: "+PHONE():""));shake(qcard)}
+});
+/* ---------- Konfetti ---------- */
+function confetti(){
+  if(RM)return;const cv=$("#rcConf"),ctx=cv.getContext("2d"),r=card.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);
+  const cols=["#A3202B","#F0B232","#E0485A","#8CA550","#FFF6E8","#E8731A"];
+  const P=Array.from({length:110},()=>({x:r.width/2,y:r.height*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*13-4,w:5+Math.random()*7,h:3+Math.random()*5,a:Math.random()*6.3,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],life:1}));
+  let last=performance.now();
+  (function f(now){
+    const dt=Math.min(2,(now-last)/16.7);last=now;ctx.clearRect(0,0,r.width,r.height);let alive=0;
+    for(const p of P){p.vy+=.34*dt;p.vx*=.992;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;p.life-=.0065*dt;if(p.life<=0||p.y>r.height+20)continue;alive++;
+      ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+    if(alive)requestAnimationFrame(f);else ctx.clearRect(0,0,r.width,r.height);
+  })(last);
+}
+/* ---------- Auslöser ---------- */
+D.addEventListener("click",e=>{
+  const a=e.target.closest("[data-apply]");
+  if(a){e.preventDefault();const m=$("#mobileMenu");if(m&&!m.hidden){m.hidden=true;const t=$("#navToggle");if(t)t.setAttribute("aria-expanded","false")}openApply();return}
+  const q=e.target.closest("[data-adreq]");
+  if(q){e.preventDefault();openReq(q.dataset.adreq)}
+});
+function boot(){
+  if(!cfg)return;
+  buildBanner();
+  if(location.hash==="#bewerben")openApply();
+}
+if(cfg)boot();
+fetch("/api/public/recruit",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&(!cfg||JSON.stringify(d)!==JSON.stringify(cfg))){cfg=d;boot()}}).catch(()=>{});
+addEventListener("hashchange",()=>{if(location.hash==="#bewerben")openApply()});
+})();
+</script>

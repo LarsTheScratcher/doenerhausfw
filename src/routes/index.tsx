@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import html from "@/content/doener-haus-falkenwalde.html?raw";
+import widget from "@/content/recruit-widget.html?raw";
+import { RECRUIT_KEY, activeCampaigns, mergeRecruit, publicRecruit } from "@/lib/recruit";
 
 // Serves the self-contained HTML page. Editable content (menu, address, phone, hours)
 // is injected server-side from the database so the page renders it immediately.
@@ -14,15 +16,41 @@ async function loadSettings(): Promise<unknown> {
   }
 }
 
+// Öffentliche Bewerbungs-/Banner-Konfiguration (ohne Webhook-URLs), damit der Banner sofort erscheint.
+async function loadRecruit(): Promise<unknown> {
+  try {
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const t = (db as any).from.bind(db);
+    const [{ data: c }, { data: ads }] = await Promise.all([
+      t("site_settings").select("value").eq("key", RECRUIT_KEY).maybeSingle(),
+      t("site_settings").select("value").like("key", "panel:ads:%"),
+    ]);
+    return publicRecruit(mergeRecruit(c?.value), activeCampaigns(ads ?? []));
+  } catch {
+    return null;
+  }
+}
+
+const safeJson = (v: unknown) =>
+  JSON.stringify(v).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "Döner Haus Falkenwalde – Speisekarte & Bewerbung" },
+    { name: "description", content: "Speisekarte, Kontakt und Bewerbung beim Döner Haus Falkenwalde." },
+    { property: "og:title", content: "Döner Haus Falkenwalde" },
+    { property: "og:description", content: "Speisekarte, Kontakt und offene Stellen in Falkenwalde." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   server: {
     handlers: {
       GET: async () => {
-        const settings = JSON.stringify(await loadSettings())
-          .replace(/</g, "\\u003c")
-          .replace(/\u2028/g, "\\u2028")
-          .replace(/\u2029/g, "\\u2029");
-        const body = html.replace("/*__SITE__*/null", () => settings);
+        const [site, recruit] = await Promise.all([loadSettings(), loadRecruit()]);
+        const settings = safeJson(site);
+        const w = widget.replace("/*__RECRUIT__*/null", () => safeJson(recruit));
+        const body = html.replace("/*__SITE__*/null", () => settings).replace("</body>", () => w + "\n</body>");
         return new Response(body, {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
         });
