@@ -47,7 +47,9 @@ async function readCampaigns(db: Db) {
 
 async function adminFrom(db: Db, token: string) {
   const { data: s } = await db.from("staff_sessions").select("username,created_at").eq("token", token).maybeSingle();
-  if (!s || Date.now() - new Date(s.created_at).getTime() > SESSION_DAYS * 864e5) return null;
+  if (!s) return null;
+  const age = Date.now() - new Date(s.created_at).getTime();
+  if (!Number.isFinite(age) || age < 0 || age > SESSION_DAYS * 864e5) return null;
   const { data: a } = await db.from("staff_accounts").select("username,role").eq("username", s.username).maybeSingle();
   return a && a.role === "admin" ? a : null;
 }
@@ -67,7 +69,12 @@ export const Route = createFileRoute("/api/public/recruit")({
         }
       },
       POST: async ({ request }) => {
-        const parsed = RecruitPost.safeParse(await request.json().catch(() => null));
+        if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Ungültige Anfrage." }, 415);
+        const raw = await request.text();
+        if (raw.length > 16000) return json({ error: "Anfrage zu groß." }, 413);
+        let input: unknown;
+        try { input = JSON.parse(raw); } catch { return json({ error: "Ungültige Anfrage." }, 400); }
+        const parsed = RecruitPost.safeParse(input);
         if (!parsed.success) return json({ error: parsed.error.issues[0]?.message ?? "Bitte alle Pflichtfelder ausfüllen." }, 400);
         const b = parsed.data;
         try {

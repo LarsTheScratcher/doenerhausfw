@@ -4,4 +4,5 @@
 - [ ] Versand einer persönlichen Login-Einladung klären (Discord-DM oder E-Mail); keine vollständigen Personalakten versenden
 - [ ] Interne Bewertungen, Werbeaktionen und Support für Website-Änderungen im Mitarbeiterpanel ergänzen und prüfen
 
-- [ ] Bewerbungs-ZIP integrieren und Bewerbungsmenü, Banner sowie Admin-Einstellungen prüfen
+- [x] Bewerbungs-ZIP integrieren; öffentliche Anzeige und Zugriffsschutz geprüft
+- [ ] Bewerbungsversand und Speichern der Einstellungen angemeldet prüfen (benötigt Mitarbeiter-Admin-Sitzung und Discord-Webhook)
