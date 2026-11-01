@@ -29,7 +29,7 @@ label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .3rem}
 .bar{display:flex;align-items:center;gap:.8rem;padding:.6rem .7rem .6rem 1.3rem;border-radius:999px;margin-bottom:1.5rem;flex-wrap:wrap}
 .bar b{font-size:1.1rem;margin-right:auto}
 .role{background:var(--saffron);color:#2B1519;border-radius:999px;padding:.1rem .7rem;font-size:.82rem;font-weight:600}
-.tabs{display:inline-flex;padding:5px;border-radius:999px;margin-bottom:1.25rem}
+.tabs{display:inline-flex;flex-wrap:wrap;padding:5px;border-radius:999px;margin-bottom:1.25rem}
 .tab{border:0;background:transparent;border-radius:999px;padding:.55rem 1.2rem;cursor:pointer;font-weight:600}
 .tab[aria-selected=true]{background:var(--glass2);box-shadow:inset 0 1.5px 0 var(--rim),0 4px 14px rgba(0,0,0,.12)}
 .panel{padding:1.5rem}
@@ -113,6 +113,21 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
 .item .mv{display:flex;gap:.3rem}
 .ib{min-width:38px;min-height:38px;padding:0;border-radius:12px;border:1px solid var(--rim);background:var(--glass2);cursor:pointer}
 @media(max-width:700px){.item{grid-template-columns:1fr 1fr}.item textarea{grid-column:1/3}.item input:first-child{grid-column:1/3}}
+
+/* Einstellungs-Kategorien + Bewerbung & Werbung */
+.subtabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.9rem 0 1.2rem}
+.chipb{border:1px solid var(--rim);background:var(--glass);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-weight:600;transition:background .25s,transform .2s,box-shadow .25s}
+.chipb:hover{transform:translateY(-2px)}
+.chipb[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#setRecruit h3{margin:1.5rem 0 .6rem;font-size:1.15rem}
+#setRecruit .grp{padding:1rem;border-radius:22px;background:var(--glass2);border:1px solid var(--rim);margin-bottom:.9rem}
+.prow{display:grid;grid-template-columns:64px 1fr 2fr auto;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.arow{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.arow .full{grid-column:1/3}.arow .acts{grid-column:1/3}
+@media(max-width:700px){.prow{grid-template-columns:56px 1fr}.prow input:nth-child(3){grid-column:1/3}.prow button{grid-column:1/3}}
+@keyframes subIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#setRecruit:not(.hide),#setDiscord:not(.hide){animation:subIn .35s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){#setRecruit,#setDiscord{animation:none!important}}
 </style>
 </head>
 <body>
@@ -158,7 +173,9 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
   </section>
 
   <section id="v-set" class="panel g hide">
-    <h2>Einstellungen</h2><br>
+    <h2>Einstellungen</h2>
+    <div class="subtabs" role="tablist" aria-label="Einstellungs-Kategorien"><button type="button" class="chipb" role="tab" data-set="discord" aria-selected="true">Discord-Webhooks</button><button type="button" class="chipb" role="tab" data-set="recruit" aria-selected="false">Bewerbung &amp; Werbung</button></div>
+    <div id="setDiscord">
     <div class="f"><label for="whTx">Webhook-URL für Buchungen</label><input id="whTx" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
     <div class="f"><label class="chk"><input type="checkbox" id="lt"> Buchungen an Discord senden</label></div>
     <div class="f"><label for="whOrders">Webhook-URL für Bestellungen</label><input id="whOrders" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
@@ -168,6 +185,33 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
     <div class="row"><button class="btn" id="whSave">Speichern</button><button class="btn sec" id="whTest">Test senden</button></div>
     <div class="err" id="whMsg" role="status"></div>
     <p class="warn">Die URLs werden nur in diesem Browser gespeichert. Für das Kundenformular auf der Website tragen Sie dieselbe URL in der Datei <b>doener-haus-falkenwalde.html</b> bei <b>bulk.webhookUrl</b> ein.</p>
+    </div>
+    <div id="setRecruit" class="hide">
+      <div class="err" id="rcSetMsg" role="status"></div>
+      <h3>Bewerbungen</h3>
+      <div class="grp">
+        <div class="f"><label class="chk"><input type="checkbox" id="rcOpen"> Bewerbungen annehmen (Menü &amp; Banner auf der Website)</label></div>
+        <div class="f"><label for="rcHookA">Webhook-URL für Bewerbungen</label><input id="rcHookA" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
+        <div class="f"><label for="rcWelcome">Begrüßungstext im Bewerbungsmenü</label><input id="rcWelcome" maxlength="240"></div>
+        <label>Offene Stellen</label>
+        <div id="rcPosList"></div>
+        <button type="button" class="btn sec sm" id="rcPosAdd">+ Stelle</button>
+      </div>
+      <h3>Werbebanner &amp; Anfragen</h3>
+      <div class="grp">
+        <div class="f"><label class="chk"><input type="checkbox" id="rcBanOn"> Bewerbungs-Banner anzeigen</label></div>
+        <div class="two"><div class="f"><label for="rcBanT">Banner-Titel</label><input id="rcBanT" maxlength="80"></div><div class="f"><label for="rcBanC">Button-Text</label><input id="rcBanC" maxlength="30"></div></div>
+        <div class="f"><label for="rcBanX">Banner-Text</label><input id="rcBanX" maxlength="220"></div>
+        <div class="f"><label class="chk"><input type="checkbox" id="rcCamp"> Aktive Werbeaktionen (unten) im Banner mitlaufen lassen</label></div>
+        <div class="f"><label for="rcHookB">Webhook-URL für Anfragen aus dem Banner</label><input id="rcHookB" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
+      </div>
+      <div class="row"><button type="button" class="btn" id="rcSave">Speichern</button><button type="button" class="btn sec" id="rcTestA">Test: Bewerbungen</button><button type="button" class="btn sec" id="rcTestB">Test: Anfragen</button></div>
+      <h3>Werbeaktionen im Banner</h3>
+      <p class="meta" style="margin:0 0 .6rem">Aktionen mit Status „Aktiv“ und passendem Zeitraum erscheinen als Banner-Folie auf der Website. Jede Aktion wird einzeln gespeichert.</p>
+      <div id="rcAds"></div>
+      <button type="button" class="btn sec sm" id="rcAdAdd">+ Aktion</button>
+      <p class="warn">Die Webhook-URLs werden serverseitig gespeichert und sind für Besucher der Website nicht sichtbar.</p>
+    </div>
   </section>
 
   <section id="v-site" class="panel g hide">
@@ -497,6 +541,88 @@ $("#siteSave").onclick=async()=>{
   else{smsg(r.error||"Speichern fehlgeschlagen. Bitte Eingaben prüfen (Namen, Kategorien nicht doppelt).");bad()}
 };
 $$("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+</script>
+<script>
+/* ===== Einstellungen: Kategorie "Bewerbung & Werbung" ===== */
+(()=>{
+const RC="/api/public/recruit",PN="/api/public/panel";
+let rc=null,ads=[],loaded=false;
+const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});return{ok:r.ok,status:r.status,...await r.json().catch(()=>({}))}}catch(_){return{ok:false,error:"Keine Verbindung."}}};
+const say=(t,ok)=>{const m=$("#rcSetMsg");m.textContent=t||"";m.style.color=ok?"var(--ok)":""};
+const today=()=>new Date().toISOString().slice(0,10);
+function drawPos(){
+  $("#rcPosList").innerHTML=rc.positions.map((p,i)=>`<div class="prow"><input data-pi="${i}" data-k="icon" maxlength="4" value="${esc(p.icon)}" aria-label="Symbol"><input data-pi="${i}" data-k="title" maxlength="60" placeholder="Titel" value="${esc(p.title)}" aria-label="Titel"><input data-pi="${i}" data-k="desc" maxlength="160" placeholder="Kurzbeschreibung" value="${esc(p.desc)}" aria-label="Beschreibung"><button type="button" class="ib" data-px="${i}" title="Entfernen" aria-label="Stelle entfernen">✕</button></div>`).join("");
+}
+function fill(){
+  $("#rcOpen").checked=rc.applyOpen;$("#rcHookA").value=rc.applyWebhook;$("#rcWelcome").value=rc.welcome;
+  $("#rcBanOn").checked=rc.bannerOn;$("#rcBanT").value=rc.bannerTitle;$("#rcBanC").value=rc.bannerCta;$("#rcBanX").value=rc.bannerText;
+  $("#rcCamp").checked=rc.showCampaigns;$("#rcHookB").value=rc.adWebhook;drawPos();
+}
+function collect(){
+  const hookOk=v=>v===""||okUrl(v);
+  const c={applyOpen:$("#rcOpen").checked,applyWebhook:$("#rcHookA").value.trim(),welcome:$("#rcWelcome").value.trim(),
+    positions:rc.positions.map(p=>({icon:p.icon.trim()||"🥙",title:p.title.trim(),desc:p.desc.trim()})).filter(p=>p.title),
+    bannerOn:$("#rcBanOn").checked,bannerTitle:$("#rcBanT").value.trim(),bannerCta:$("#rcBanC").value.trim(),bannerText:$("#rcBanX").value.trim(),
+    showCampaigns:$("#rcCamp").checked,adWebhook:$("#rcHookB").value.trim()};
+  if(!hookOk(c.applyWebhook))return{err:"Ungültige Discord-Webhook-URL bei Bewerbungen."};
+  if(!hookOk(c.adWebhook))return{err:"Ungültige Discord-Webhook-URL bei Anfragen."};
+  if(!c.positions.length)return{err:"Bitte mindestens eine Stelle angeben."};
+  if(!c.bannerTitle||!c.bannerCta)return{err:"Banner-Titel und Button-Text dürfen nicht leer sein."};
+  return{c};
+}
+async function loadRc(){
+  if(!me||me.role!=="admin")return;
+  say("Lädt …",true);
+  const r=await post(RC,{action:"load",token:me.t});
+  if(!r.ok){say(r.error||"Einstellungen konnten nicht geladen werden.");return}
+  rc=r.config;fill();say("",true);loaded=true;loadAds();
+}
+$$(".chipb").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.set;$$(".chipb").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#setDiscord").classList.toggle("hide",k!=="discord");$("#setRecruit").classList.toggle("hide",k!=="recruit");
+  if(k==="recruit"&&!loaded)loadRc();
+}));
+$("#rcPosList").addEventListener("input",e=>{const i=e.target.dataset.pi;if(i==null)return;rc.positions[+i][e.target.dataset.k]=e.target.value});
+$("#rcPosList").addEventListener("click",e=>{const b=e.target.closest("[data-px]");if(!b)return;if(rc.positions.length<2){say("Mindestens eine Stelle muss bleiben.");return bad()}rc.positions.splice(+b.dataset.px,1);drawPos()});
+$("#rcPosAdd").onclick=()=>{if(!rc)return;if(rc.positions.length>=8){say("Maximal 8 Stellen.");return bad()}rc.positions.push({icon:"🥙",title:"",desc:""});drawPos()};
+$("#rcSave").onclick=async()=>{
+  if(!rc||me.role!=="admin")return;const v=collect();if(v.err){say(v.err);return bad()}
+  const btn=$("#rcSave");btn.disabled=true;say("Wird gespeichert …",true);
+  const r=await post(RC,{action:"save",token:me.t,config:v.c});btn.disabled=false;
+  if(r.ok){rc=v.c;fill();say("Gespeichert. Die Website nutzt die Einstellungen sofort.",true);audit("warn","Bewerbung & Werbung geändert","Bewerbungen "+(rc.applyOpen?"offen":"geschlossen")+" · Banner "+(rc.bannerOn?"an":"aus")+" · "+rc.positions.length+" Stellen",{discord:false});good()}
+  else{say(r.error||"Speichern fehlgeschlagen.");bad()}
+};
+const test=which=>async()=>{
+  const r=await post(RC,{action:"test",token:me.t,which});
+  if(r.ok){say("Test gesendet. Bitte im Discord-Kanal prüfen.",true);good()}else{say((r.error||"Test fehlgeschlagen.")+" (Erst speichern, dann testen.)");bad()}
+};
+$("#rcTestA").onclick=test("apply");$("#rcTestB").onclick=test("ad");
+
+/* Werbeaktionen (Panel-Kategorie "ads") */
+async function loadAds(){
+  const r=await post(PN,{action:"list",token:me.t,kind:"ads"});
+  ads=r.ok?r.records.map(x=>({id:x.id,...x.data})):[];drawAds();
+}
+function adRow(a,i){
+  const st=["Entwurf","Aktiv","Beendet"];
+  return `<div class="arow" data-ai="${i}"><input class="full" data-k="title" maxlength="100" placeholder="Titel der Aktion" value="${esc(a.title||"")}" aria-label="Titel"><input class="full" data-k="text" maxlength="220" placeholder="Kurztext (erscheint im Banner)" value="${esc(a.text||"")}" aria-label="Text"><input type="date" data-k="start" value="${esc(a.start||today())}" aria-label="Start"><input type="date" data-k="end" value="${esc(a.end||today())}" aria-label="Ende"><div class="acts"><select data-k="status" aria-label="Status">${st.map(x=>`<option ${x===(a.status||"Entwurf")?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn sm" data-as="${i}">Speichern</button>${a.id?`<button type="button" class="btn sec sm" data-ad="${i}">Löschen</button>`:""}</div></div>`;
+}
+function drawAds(){$("#rcAds").innerHTML=ads.length?ads.map(adRow).join(""):'<p class="empty">Noch keine Aktionen.</p>'}
+$("#rcAdAdd").onclick=()=>{ads.unshift({title:"",text:"",start:today(),end:today(),status:"Entwurf"});drawAds()};
+$("#rcAds").addEventListener("input",e=>{const r=e.target.closest("[data-ai]");if(!r||!e.target.dataset.k)return;ads[+r.dataset.ai][e.target.dataset.k]=e.target.value});
+$("#rcAds").addEventListener("click",async e=>{
+  const s=e.target.closest("[data-as]"),d=e.target.closest("[data-ad]");
+  if(s){
+    const a=ads[+s.dataset.as];if(!(a.title||"").trim()||!(a.text||"").trim()){say("Titel und Text der Aktion ausfüllen.");return bad()}
+    const r=await post(PN,{action:"save",token:me.t,kind:"ads",id:a.id,value:{title:a.title,text:a.text,start:a.start,end:a.end,status:a.status||"Entwurf"}});
+    if(r.ok){say("Aktion gespeichert.",true);audit("info","Werbeaktion gespeichert",a.title,{discord:false});good();loadAds()}else{say(r.error||"Speichern fehlgeschlagen.");bad()}
+  }else if(d){
+    const a=ads[+d.dataset.ad];if(!a.id||!confirm("Aktion löschen?"))return;
+    const r=await post(PN,{action:"delete",token:me.t,kind:"ads",id:a.id});
+    if(r.ok){say("Aktion gelöscht.",true);audit("warn","Werbeaktion gelöscht",a.title||a.id,{discord:false});loadAds()}else{say(r.error||"Löschen fehlgeschlagen.");bad()}
+  }
+});
+})();
 </script>
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(_){}});</script>
 </body>
