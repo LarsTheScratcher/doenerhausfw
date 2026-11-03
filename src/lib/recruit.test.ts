@@ -16,7 +16,7 @@ describe("Bewerbungen und Banner", () => {
   });
   it("übermittelt die tatsächliche Kundenwertung im Discord-Embed", () => {
     const b=CustomerReviewBody.parse({action:"review",submissionToken:"a".repeat(64),name:"Gast",text:"Sehr lecker",rating:4});
-    expect(reviewEmbed(b).fields[1].value).toBe("★★★★☆ (4/5)");
+    expect(reviewEmbed(b).fields[1]?.value).toBe("★★★★☆ (4/5)");
   });
   it("veröffentlicht niemals Discord-Webhook-URLs", () => {
     const cfg = { ...RECRUIT_DEFAULTS, applyWebhook: "https://discord.com/api/webhooks/123/private", adWebhook: "https://discord.com/api/webhooks/456/secret" };
