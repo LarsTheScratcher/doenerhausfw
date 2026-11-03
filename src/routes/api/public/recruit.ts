@@ -9,6 +9,7 @@ import {
   publicRecruit,
   sendHook,
   verifySubmission,
+  reviewEmbed,
 } from "@/lib/recruit";
 
 // GET  -> öffentliche Banner-/Bewerbungs-Konfiguration (ohne Webhook-URLs)
@@ -80,13 +81,18 @@ export const Route = createFileRoute("/api/public/recruit")({
         try {
           const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
 
-          if (b.action === "apply" || b.action === "adrequest") {
+          if (b.action === "apply" || b.action === "adrequest" || b.action === "review") {
             if (!verifySubmission(request, b.submissionToken)) return json({ error: "Bitte das Formular neu öffnen." }, 403);
             // Bot-Schutz: Honeypot gefüllt oder Formular unrealistisch schnell abgeschickt -> still "ok".
             if (b.hp || (typeof b.t === "number" && b.t < 2500)) return json({ ok: true });
             const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
             if (limited(ip)) return json({ error: "Zu viele Absendungen. Bitte später erneut versuchen." }, 429);
             const cfg = await readConfig(db);
+            if (b.action === "review") {
+              if (!cfg.reviewWebhook) return json({ error: "Kundenbewertungen sind noch nicht eingerichtet." }, 503);
+              const ok = await sendHook(cfg.reviewWebhook, reviewEmbed(b));
+              return ok ? json({ ok: true }) : json({ error: "Bewertung konnte nicht gesendet werden. Bitte später erneut versuchen." }, 502);
+            }
             if (b.action === "apply") {
               if (!cfg.applyOpen) return json({ error: "Aktuell nehmen wir keine Bewerbungen an." }, 403);
               if (!cfg.positions.some((p) => p.title === b.position)) return json({ error: "Diese Stelle ist nicht mehr verfügbar." }, 400);
@@ -115,11 +121,11 @@ export const Route = createFileRoute("/api/public/recruit")({
 
           // test
           const cfg = await readConfig(db);
-          const url = b.which === "apply" ? cfg.applyWebhook : cfg.adWebhook;
+          const url = b.which === "review" ? cfg.reviewWebhook : b.which === "apply" ? cfg.applyWebhook : cfg.adWebhook;
           if (!url) return json({ error: "Bitte zuerst eine Webhook-URL speichern." }, 400);
           const ok = await sendHook(url, {
             author: { name: "DÖNER HAUS FALKENWALDE · System" },
-            title: "✅ Verbindung steht · " + (b.which === "apply" ? "Bewerbungen" : "Werbe-Anfragen"),
+            title: "✅ Verbindung steht · " + (b.which === "review" ? "Kundenbewertungen" : b.which === "apply" ? "Bewerbungen" : "Werbe-Anfragen"),
             description: "```diff\n+ Webhook erfolgreich verbunden\n```",
             color: 0x2ecc71,
             footer: { text: "Getestet von " + admin.username },

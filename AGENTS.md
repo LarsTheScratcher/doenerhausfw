@@ -13,3 +13,4 @@
 - Internal reviews, advertising campaigns and support requests use one site_settings key per entry via a session-verified panel endpoint; why: reuse durable storage without exposing private requests or overwriting unrelated concurrent edits.
 
 - Recruitment configuration uses a dedicated site_settings key; public responses omit webhook URLs, submissions require a same-origin form cookie/token, and admin changes verify staff sessions; why: preserve the HTML integration without exposing private destinations.
+- Customer reviews reuse recruitment configuration and its session-verified webhook submission endpoint; the public review form is a separate injected HTML fragment so the original page stays self-contained.

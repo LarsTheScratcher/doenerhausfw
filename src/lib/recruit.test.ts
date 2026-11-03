@@ -1,8 +1,23 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { publicRecruit, RECRUIT_DEFAULTS, RecruitConfig, activeCampaigns, verifySubmission, sendHook } from "./recruit";
+import { publicRecruit, RECRUIT_DEFAULTS, RecruitConfig, activeCampaigns, verifySubmission, sendHook, CustomerReviewBody, reviewEmbed } from "./recruit";
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("Bewerbungen und Banner", () => {
+  it("akzeptiert Kundenbewertungen nur mit ganzen 1 bis 5 Sternen", () => {
+    const body={action:"review",submissionToken:"a".repeat(64),name:"Gast",text:"Sehr lecker"};
+    for(const rating of [1,2,3,4,5])expect(CustomerReviewBody.safeParse({...body,rating}).success).toBe(true);
+    for(const rating of [0,6,2.5])expect(CustomerReviewBody.safeParse({...body,rating}).success).toBe(false);
+  });
+  it("gibt das Bewertungs-Versandziel niemals öffentlich aus", () => {
+    const publicData=publicRecruit({...RECRUIT_DEFAULTS,reviewWebhook:"https://discord.com/api/webhooks/123/review-secret"},[]);
+    expect(publicData.reviewEnabled).toBe(true);
+    expect(JSON.stringify(publicData)).not.toContain("review-secret");
+    expect(publicRecruit(RECRUIT_DEFAULTS,[]).reviewEnabled).toBe(false);
+  });
+  it("übermittelt die tatsächliche Kundenwertung im Discord-Embed", () => {
+    const b=CustomerReviewBody.parse({action:"review",submissionToken:"a".repeat(64),name:"Gast",text:"Sehr lecker",rating:4});
+    expect(reviewEmbed(b).fields[1].value).toBe("★★★★☆ (4/5)");
+  });
   it("veröffentlicht niemals Discord-Webhook-URLs", () => {
     const cfg = { ...RECRUIT_DEFAULTS, applyWebhook: "https://discord.com/api/webhooks/123/private", adWebhook: "https://discord.com/api/webhooks/456/secret" };
     expect(publicRecruit(cfg, [])).not.toHaveProperty("applyWebhook");

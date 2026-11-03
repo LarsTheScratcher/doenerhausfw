@@ -1,0 +1,52 @@
+<style>
+.customer-reviews{padding:4.5rem 0}
+.customer-reviews .review-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.customer-reviews h2{font-size:2.8rem}
+.customer-reviews fieldset{border:0;padding:0;margin:0 0 1.5rem}
+.customer-reviews legend{font-weight:600;margin-bottom:.5rem}
+.review-stars{display:flex;gap:.5rem}
+.review-stars label{position:relative;cursor:pointer;margin:0}
+.review-stars input{position:absolute;opacity:0;width:1px;min-height:0}
+.review-stars span{display:grid;place-items:center;width:48px;height:48px;font-size:2rem;color:var(--muted);border:1px solid var(--line);border-radius:8px}
+.review-stars label.selected span{color:var(--saffron);border-color:var(--saffron);background:var(--surface)}
+.review-stars input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:3px}
+#customerReviewStatus{min-height:1.65em;color:var(--muted)}
+@media(max-width:760px){.customer-reviews .review-layout{grid-template-columns:1fr;gap:1.5rem}.customer-reviews h2{font-size:2.2rem}}
+</style>
+<section id="bewertungen" class="customer-reviews"><div class="wrap review-layout">
+<div><h2>Kundenbewertungen</h2><p class="lead">Wie hat es dir bei uns geschmeckt?</p></div>
+<form id="customerReviewForm">
+<fieldset><legend>Deine Bewertung</legend><div class="review-stars">
+<label><input type="radio" name="rating" value="1" required aria-label="1 Stern"><span aria-hidden="true">★</span></label>
+<label><input type="radio" name="rating" value="2" aria-label="2 Sterne"><span aria-hidden="true">★</span></label>
+<label><input type="radio" name="rating" value="3" aria-label="3 Sterne"><span aria-hidden="true">★</span></label>
+<label><input type="radio" name="rating" value="4" aria-label="4 Sterne"><span aria-hidden="true">★</span></label>
+<label><input type="radio" name="rating" value="5" aria-label="5 Sterne"><span aria-hidden="true">★</span></label>
+</div></fieldset>
+<div class="f"><label for="customerReviewName">Dein Name</label><input id="customerReviewName" name="name" required maxlength="80" autocomplete="nickname"></div>
+<div class="f"><label for="customerReviewText">Deine Erfahrung</label><textarea id="customerReviewText" name="text" required maxlength="1000" rows="4"></textarea></div>
+<div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn" type="submit" id="customerReviewSend" disabled>Bewertung senden</button>
+<p id="customerReviewStatus" role="status">Bewertungen werden geladen …</p>
+</form></div></section>
+<script>
+(function(){
+const section=document.getElementById('bewertungen'),form=document.getElementById('customerReviewForm'),send=document.getElementById('customerReviewSend'),status=document.getElementById('customerReviewStatus');
+document.querySelector('footer').before(section);
+const menu=document.getElementById('mobileMenu'),link=document.createElement('a');link.href='#bewertungen';link.textContent='Kundenbewertungen';menu.append(link);
+link.addEventListener('click',()=>{menu.hidden=true;const t=document.getElementById('navToggle');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Menü öffnen')});
+const nav=document.querySelector('header nav ul'),li=document.createElement('li'),a=link.cloneNode(true);li.append(a);nav.append(li);
+let started=Date.now(),busy=false;
+form.addEventListener('change',()=>{const selected=form.querySelector('input[name=rating]:checked');form.querySelectorAll('.review-stars label').forEach(l=>l.classList.toggle('selected',selected&&Number(l.querySelector('input').value)<=Number(selected.value)))});
+async function config(){const r=await fetch('/api/public/recruit',{cache:'no-store'});if(!r.ok)throw new Error('Bewertungen konnten nicht geladen werden.');return r.json()}
+config().then(c=>{send.disabled=!c.reviewEnabled;status.textContent=c.reviewEnabled?'':'Kundenbewertungen sind noch nicht eingerichtet.'}).catch(()=>{status.textContent='Bewertungen sind gerade nicht erreichbar.'});
+form.addEventListener('submit',async e=>{
+e.preventDefault();if(busy||!form.reportValidity())return;
+const data=new FormData(form),name=String(data.get('name')||'').trim(),text=String(data.get('text')||'').trim();if(!name||!text){status.textContent='Bitte Name und Erfahrung ausfüllen.';return}
+busy=true;send.disabled=true;status.textContent='Bewertung wird gesendet …';
+try{const c=await config();const r=await fetch('/api/public/recruit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',submissionToken:c.submissionToken,name,text,rating:Number(data.get('rating')),hp:String(data.get('hp')||''),t:Date.now()-started})});const result=await r.json();if(!r.ok)throw new Error(result.error||'Senden fehlgeschlagen.');status.textContent='Vielen Dank! Deine Bewertung wurde gesendet.';form.reset();form.querySelectorAll('.selected').forEach(l=>l.classList.remove('selected'));started=Date.now()}
+catch(error){status.textContent=error.message||'Keine Verbindung. Bitte später erneut versuchen.'}
+finally{busy=false;send.disabled=false}
+});
+})();
+</script>

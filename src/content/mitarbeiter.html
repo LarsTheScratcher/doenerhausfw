@@ -188,6 +188,8 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
     </div>
     <div id="setRecruit" class="hide">
       <div class="err" id="rcSetMsg" role="status"></div>
+      <h3>Kundenbewertungen</h3>
+      <div class="grp"><div class="f"><label for="rcHookReview">Webhook-URL für Kundenbewertungen</label><input id="rcHookReview" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestReview">Test: Kundenbewertungen</button></div>
       <h3>Bewerbungen</h3>
       <div class="grp">
         <div class="f"><label class="chk"><input type="checkbox" id="rcOpen"> Bewerbungen annehmen (Menü &amp; Banner auf der Website)</label></div>
@@ -554,18 +556,20 @@ function drawPos(){
   $("#rcPosList").innerHTML=rc.positions.map((p,i)=>`<div class="prow"><input data-pi="${i}" data-k="icon" maxlength="4" value="${esc(p.icon)}" aria-label="Symbol"><input data-pi="${i}" data-k="title" maxlength="60" placeholder="Titel" value="${esc(p.title)}" aria-label="Titel"><input data-pi="${i}" data-k="desc" maxlength="160" placeholder="Kurzbeschreibung" value="${esc(p.desc)}" aria-label="Beschreibung"><button type="button" class="ib" data-px="${i}" title="Entfernen" aria-label="Stelle entfernen">✕</button></div>`).join("");
 }
 function fill(){
+  $("#rcHookReview").value=rc.reviewWebhook||"";
   $("#rcOpen").checked=rc.applyOpen;$("#rcHookA").value=rc.applyWebhook;$("#rcWelcome").value=rc.welcome;
   $("#rcBanOn").checked=rc.bannerOn;$("#rcBanT").value=rc.bannerTitle;$("#rcBanC").value=rc.bannerCta;$("#rcBanX").value=rc.bannerText;
   $("#rcCamp").checked=rc.showCampaigns;$("#rcHookB").value=rc.adWebhook;drawPos();
 }
 function collect(){
   const hookOk=v=>v===""||okUrl(v);
-  const c={applyOpen:$("#rcOpen").checked,applyWebhook:$("#rcHookA").value.trim(),welcome:$("#rcWelcome").value.trim(),
+  const c={reviewWebhook:$("#rcHookReview").value.trim(),applyOpen:$("#rcOpen").checked,applyWebhook:$("#rcHookA").value.trim(),welcome:$("#rcWelcome").value.trim(),
     positions:rc.positions.map(p=>({icon:p.icon.trim()||"🥙",title:p.title.trim(),desc:p.desc.trim()})).filter(p=>p.title),
     bannerOn:$("#rcBanOn").checked,bannerTitle:$("#rcBanT").value.trim(),bannerCta:$("#rcBanC").value.trim(),bannerText:$("#rcBanX").value.trim(),
     showCampaigns:$("#rcCamp").checked,adWebhook:$("#rcHookB").value.trim()};
   if(!hookOk(c.applyWebhook))return{err:"Ungültige Discord-Webhook-URL bei Bewerbungen."};
   if(!hookOk(c.adWebhook))return{err:"Ungültige Discord-Webhook-URL bei Anfragen."};
+  if(!hookOk(c.reviewWebhook))return{err:"Ungültige Discord-Webhook-URL bei Kundenbewertungen."};
   if(!c.positions.length)return{err:"Bitte mindestens eine Stelle angeben."};
   if(!c.bannerTitle||!c.bannerCta)return{err:"Banner-Titel und Button-Text dürfen nicht leer sein."};
   return{c};
@@ -597,6 +601,7 @@ const test=which=>async()=>{
   if(r.ok){say("Test gesendet. Bitte im Discord-Kanal prüfen.",true);good()}else{say((r.error||"Test fehlgeschlagen.")+" (Erst speichern, dann testen.)");bad()}
 };
 $("#rcTestA").onclick=test("apply");$("#rcTestB").onclick=test("ad");
+$("#rcTestReview").onclick=test("review");
 
 /* Werbeaktionen (Panel-Kategorie "ads") */
 async function loadAds(){

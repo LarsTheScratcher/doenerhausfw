@@ -20,6 +20,7 @@ const Position = z.object({
 });
 
 export const RecruitConfig = z.object({
+  reviewWebhook: hook.default(""),
   applyOpen: z.boolean(),
   applyWebhook: hook,
   positions: z.array(Position).min(1, "Mindestens eine Stelle angeben.").max(8),
@@ -34,6 +35,7 @@ export const RecruitConfig = z.object({
 export type RecruitConfigT = z.infer<typeof RecruitConfig>;
 
 export const RECRUIT_DEFAULTS: RecruitConfigT = {
+  reviewWebhook: "",
   applyOpen: true,
   applyWebhook: "",
   positions: [
@@ -60,6 +62,7 @@ export type Campaign = { id: string; title: string; text: string };
 /** Nur das, was Besucher sehen dürfen – ohne Webhook-URLs. */
 export function publicRecruit(cfg: RecruitConfigT, campaigns: Campaign[]) {
   return {
+    reviewEnabled: cfg.reviewWebhook !== "",
     applyOpen: cfg.applyOpen,
     applyEnabled: cfg.applyOpen && cfg.applyWebhook !== "",
     requestEnabled: cfg.adWebhook !== "",
@@ -111,10 +114,33 @@ export const LoadBody = z.object({ action: z.literal("load"), token: z.string().
 export const TestBody = z.object({
   action: z.literal("test"),
   token: z.string().max(100),
-  which: z.enum(["apply", "ad"]),
+  which: z.enum(["apply", "ad", "review"]),
 });
 
-export const RecruitPost = z.discriminatedUnion("action", [ApplyBody, AdRequestBody, SaveBody, LoadBody, TestBody]);
+export const CustomerReviewBody = z.object({
+  action: z.literal("review"),
+  submissionToken: z.string().length(64),
+  name: text(80),
+  rating: z.number().int().min(1).max(5),
+  text: text(1000),
+  hp: z.string().max(100).optional(),
+  t: z.number().optional(),
+});
+
+export function reviewEmbed(b: z.infer<typeof CustomerReviewBody>) {
+  return {
+    title: "⭐ Neue Kundenbewertung",
+    author: { name: "Döner Haus Falkenwalde" },
+    description: clip(b.text, 1000),
+    fields: [
+      { name: "Name", value: clip(b.name, 80), inline: true },
+      { name: "Bewertung", value: "★".repeat(b.rating) + "☆".repeat(5 - b.rating) + ` (${b.rating}/5)`, inline: true },
+    ],
+    timestamp: new Date().toISOString(),
+  };
+}
+
+export const RecruitPost = z.discriminatedUnion("action", [ApplyBody, AdRequestBody, CustomerReviewBody, SaveBody, LoadBody, TestBody]);
 
 /** Aktive Werbeaktionen aus dem Panel (panel:ads:*), nur im Zeitraum und mit Status "Aktiv". */
 export function activeCampaigns(rows: { value: { id: string; data: Record<string, unknown> } }[]): Campaign[] {
