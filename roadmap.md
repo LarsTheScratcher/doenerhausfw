@@ -1,5 +1,6 @@
 - [x] Eigene Discord-Webhook-URL pro Log-Art
-- [ ] Kundenbewertungen mit Sterne-Auswahl, geschützter Discord-Webhook-Einstellung und Versand prüfen
+- [x] Kundenbewertungen mit Sterne-Auswahl und geschützter Discord-Webhook-Einstellung ergänzen; Formular und Validierung geprüft
+- [ ] Kundenbewertungs-Versand und Einstellungs-Speicherung angemeldet prüfen (benötigt Mitarbeiter-Admin-Sitzung und echte Discord-Webhook-URL)
 - [x] Mitarbeiter-Logins online speichern
 - [ ] Öffentlich bekannte Standard-Zugänge sperren; sichere Passwortvergabe erzwingen
 - [ ] Versand einer persönlichen Login-Einladung klären (Discord-DM oder E-Mail); keine vollständigen Personalakten versenden
