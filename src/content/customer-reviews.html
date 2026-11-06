@@ -1,5 +1,5 @@
 <style>
-.customer-reviews{padding:4.5rem 0}
+.customer-reviews{padding:4.5rem 0;position:relative}
 .customer-reviews .review-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
 .customer-reviews h2{font-size:2.8rem}
 .customer-reviews fieldset{border:0;padding:0;margin:0 0 1.5rem}
@@ -7,46 +7,97 @@
 .review-stars{display:flex;gap:.5rem}
 .review-stars label{position:relative;cursor:pointer;margin:0}
 .review-stars input{position:absolute;opacity:0;width:1px;min-height:0}
-.review-stars span{display:grid;place-items:center;width:48px;height:48px;font-size:2rem;color:var(--muted);border:1px solid var(--line);border-radius:8px}
-.review-stars label.selected span{color:var(--saffron);border-color:var(--saffron);background:var(--surface)}
+.review-stars span{display:grid;place-items:center;width:48px;height:48px;font-size:2rem;color:var(--muted);border:1px solid var(--line);border-radius:8px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),color .2s,background .2s}
+.review-stars label:hover span{transform:translateY(-3px) scale(1.08)}
+.review-stars label.selected span{color:var(--saffron);border-color:var(--saffron);background:var(--surface);animation:crPop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*45ms)}
 .review-stars input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:3px}
 #customerReviewStatus{min-height:1.65em;color:var(--muted)}
+#customerReviewForm{position:relative;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+#customerReviewForm.sending{transform:scale(.97);opacity:.6}
+#customerReviewSend{position:relative;overflow:hidden;transition:transform .2s}
+#customerReviewSend:active{transform:scale(.95)}
+.cr-thanks{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:20px;background:color-mix(in srgb,var(--bg) 96%,transparent);opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .4s,transform .5s cubic-bezier(.3,1.5,.5,1);z-index:3}
+.cr-thanks.on{opacity:1;transform:none;pointer-events:auto}
+.cr-check{width:84px;height:84px;margin:0 auto 1rem;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--saffron),#E8731A);box-shadow:0 0 0 10px rgba(240,178,50,.2)}
+.cr-thanks.on .cr-check{animation:crPop .55s cubic-bezier(.3,1.6,.5,1) both}
+.cr-check path{stroke-dasharray:40;stroke-dashoffset:40}
+.cr-thanks.on .cr-check path{animation:crDraw .5s .3s ease forwards}
+.cr-thanks h3{font-size:1.6rem;margin:.2rem 0}
+.cr-spark{position:absolute;left:0;top:0;font-size:1.3rem;color:var(--saffron);pointer-events:none;z-index:4;will-change:transform,opacity}
+.cr-wall{margin-top:3rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem}
+.cr-wall:empty{display:none}
+.cr-card{position:relative;padding:1.3rem 1.4rem;border-radius:22px;background:color-mix(in srgb,var(--bg) 70%,#fff);border:1px solid var(--line);box-shadow:0 14px 34px -22px rgba(110,20,20,.45);opacity:0;transform:translateY(24px) scale(.97);transition:transform .3s,box-shadow .3s}
+.cr-card.in{animation:crIn .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*90ms)}
+.cr-card:hover{transform:translateY(-4px)!important;box-shadow:0 22px 40px -22px rgba(110,20,20,.55)}
+.cr-card::before{content:"“";position:absolute;right:1rem;top:-.6rem;font-size:5rem;line-height:1;color:var(--saffron);opacity:.25;font-family:Georgia,serif}
+.cr-card .st{color:var(--saffron);letter-spacing:.12em;font-size:1.1rem}
+.cr-card p{margin:.6rem 0 .9rem;color:var(--ink)}
+.cr-card .who{font-weight:700;font-size:.92rem}.cr-card .who small{font-weight:400;color:var(--muted);margin-left:.4rem}
+.cr-card.fresh{outline:2px solid var(--saffron);outline-offset:3px}
+.cr-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-top:3.5rem}
+.cr-head h3{font-size:1.7rem;margin:0}
+@keyframes crPop{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes crDraw{to{stroke-dashoffset:0}}
+@keyframes crIn{to{opacity:1;transform:none}}
 @media(max-width:760px){.customer-reviews .review-layout{grid-template-columns:1fr;gap:1.5rem}.customer-reviews h2{font-size:2.2rem}}
+@media(prefers-reduced-motion:reduce){.cr-card{opacity:1;transform:none;animation:none!important}.review-stars span,.cr-check,.cr-check path{animation:none!important;stroke-dashoffset:0}}
 </style>
-<section id="bewertungen" class="customer-reviews"><div class="wrap review-layout">
-<div><h2>Kundenbewertungen</h2><p class="lead">Wie hat es dir bei uns geschmeckt?</p></div>
+<section id="bewertungen" class="customer-reviews"><div class="wrap">
+<div class="review-layout">
+<div><h2>Kundenbewertungen</h2><p class="lead">Wie hat es dir bei uns geschmeckt? Die besten Bewertungen landen hier auf der Startseite.</p></div>
 <form id="customerReviewForm">
 <fieldset><legend>Deine Bewertung</legend><div class="review-stars">
-<label><input type="radio" name="rating" value="1" required aria-label="1 Stern"><span aria-hidden="true">★</span></label>
-<label><input type="radio" name="rating" value="2" aria-label="2 Sterne"><span aria-hidden="true">★</span></label>
-<label><input type="radio" name="rating" value="3" aria-label="3 Sterne"><span aria-hidden="true">★</span></label>
-<label><input type="radio" name="rating" value="4" aria-label="4 Sterne"><span aria-hidden="true">★</span></label>
-<label><input type="radio" name="rating" value="5" aria-label="5 Sterne"><span aria-hidden="true">★</span></label>
+<label style="--i:0"><input type="radio" name="rating" value="1" required aria-label="1 Stern"><span aria-hidden="true">★</span></label>
+<label style="--i:1"><input type="radio" name="rating" value="2" aria-label="2 Sterne"><span aria-hidden="true">★</span></label>
+<label style="--i:2"><input type="radio" name="rating" value="3" aria-label="3 Sterne"><span aria-hidden="true">★</span></label>
+<label style="--i:3"><input type="radio" name="rating" value="4" aria-label="4 Sterne"><span aria-hidden="true">★</span></label>
+<label style="--i:4"><input type="radio" name="rating" value="5" aria-label="5 Sterne"><span aria-hidden="true">★</span></label>
 </div></fieldset>
 <div class="f"><label for="customerReviewName">Dein Name</label><input id="customerReviewName" name="name" required maxlength="80" autocomplete="nickname"></div>
 <div class="f"><label for="customerReviewText">Deine Erfahrung</label><textarea id="customerReviewText" name="text" required maxlength="1000" rows="4"></textarea></div>
 <div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>
-<button class="btn" type="submit" id="customerReviewSend" disabled>Bewertung senden</button>
-<p id="customerReviewStatus" role="status">Bewertungen werden geladen …</p>
-</form></div></section>
+<button class="btn" type="submit" id="customerReviewSend">Bewertung senden</button>
+<p id="customerReviewStatus" role="status"></p>
+<div class="cr-thanks" id="crThanks" aria-hidden="true"><div><div class="cr-check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>Danke dir!</h3><p id="crThanksTxt">Deine Bewertung ist angekommen.</p><button type="button" class="btn ghost" id="crAgain">Noch eine schreiben</button></div></div>
+</form></div>
+<div class="cr-head" id="crHead" hidden><h3>Das sagen unsere Gäste</h3></div>
+<div class="cr-wall" id="crWall"></div>
+</div></section>
 <script>
 (function(){
-const section=document.getElementById('bewertungen'),form=document.getElementById('customerReviewForm'),send=document.getElementById('customerReviewSend'),status=document.getElementById('customerReviewStatus');
+const TOP=/*__REVIEWS__*/[];
+const section=document.getElementById('bewertungen'),form=document.getElementById('customerReviewForm'),send=document.getElementById('customerReviewSend'),status=document.getElementById('customerReviewStatus'),wall=document.getElementById('crWall'),head=document.getElementById('crHead'),thanks=document.getElementById('crThanks');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelector('footer').before(section);
 const menu=document.getElementById('mobileMenu'),link=document.createElement('a');link.href='#bewertungen';link.textContent='Kundenbewertungen';menu.append(link);
 link.addEventListener('click',()=>{menu.hidden=true;const t=document.getElementById('navToggle');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Menü öffnen')});
 const nav=document.querySelector('header nav ul'),li=document.createElement('li'),a=link.cloneNode(true);li.append(a);nav.append(li);
+function card(r,i,fresh){const c=document.createElement('article');c.className='cr-card'+(fresh?' fresh':'');c.style.setProperty('--i',i);
+  const st=document.createElement('div');st.className='st';st.textContent='★'.repeat(r.rating)+'☆'.repeat(5-r.rating);st.setAttribute('aria-label',r.rating+' von 5 Sternen');
+  const p=document.createElement('p');p.textContent=r.text;const w=document.createElement('div');w.className='who';w.textContent=r.name;
+  const s=document.createElement('small');const d=new Date(r.date);s.textContent=isNaN(d)?'':d.toLocaleDateString('de-DE');w.append(s);c.append(st,p,w);return c}
+TOP.forEach((r,i)=>wall.append(card(r,i)));head.hidden=!TOP.length;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){wall.querySelectorAll('.cr-card').forEach(c=>c.classList.add('in'));io.disconnect()}}),{threshold:.15});io.observe(wall);
 let started=Date.now(),busy=false;
-form.addEventListener('change',()=>{const selected=form.querySelector('input[name=rating]:checked');form.querySelectorAll('.review-stars label').forEach(l=>l.classList.toggle('selected',selected&&Number(l.querySelector('input').value)<=Number(selected.value)))});
-async function config(){const r=await fetch('/api/public/recruit',{cache:'no-store'});if(!r.ok)throw new Error('Bewertungen konnten nicht geladen werden.');return r.json()}
-config().then(c=>{send.disabled=!c.reviewEnabled;status.textContent=c.reviewEnabled?'':'Kundenbewertungen sind noch nicht eingerichtet.'}).catch(()=>{status.textContent='Bewertungen sind gerade nicht erreichbar.'});
+form.addEventListener('change',()=>{const selected=form.querySelector('input[name=rating]:checked');form.querySelectorAll('.review-stars label').forEach(l=>l.classList.toggle('selected',!!selected&&Number(l.querySelector('input').value)<=Number(selected.value)))});
+function burst(){if(RM)return;const b=send.getBoundingClientRect(),f=form.getBoundingClientRect(),cx=b.left-f.left+b.width/2,cy=b.top-f.top+b.height/2;
+  for(let i=0;i<18;i++){const s=document.createElement('span');s.className='cr-spark';s.textContent=i%3?'★':'✦';form.append(s);
+    const ang=Math.random()*Math.PI*2,dist=70+Math.random()*120;
+    s.animate([{transform:`translate(${cx}px,${cy}px) scale(.3)`,opacity:1},{transform:`translate(${cx+Math.cos(ang)*dist}px,${cy+Math.sin(ang)*dist-40}px) scale(${.8+Math.random()}) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>s.remove()}}
+document.getElementById('crAgain').addEventListener('click',()=>{thanks.classList.remove('on');thanks.setAttribute('aria-hidden','true')});
+async function config(){const r=await fetch('/api/public/recruit',{cache:'no-store'});if(!r.ok)throw new Error('Bewertungen sind gerade nicht erreichbar.');return r.json()}
 form.addEventListener('submit',async e=>{
 e.preventDefault();if(busy||!form.reportValidity())return;
-const data=new FormData(form),name=String(data.get('name')||'').trim(),text=String(data.get('text')||'').trim();if(!name||!text){status.textContent='Bitte Name und Erfahrung ausfüllen.';return}
-busy=true;send.disabled=true;status.textContent='Bewertung wird gesendet …';
-try{const c=await config();const r=await fetch('/api/public/recruit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',submissionToken:c.submissionToken,name,text,rating:Number(data.get('rating')),hp:String(data.get('hp')||''),t:Date.now()-started})});const result=await r.json();if(!r.ok)throw new Error(result.error||'Senden fehlgeschlagen.');status.textContent='Vielen Dank! Deine Bewertung wurde gesendet.';form.reset();form.querySelectorAll('.selected').forEach(l=>l.classList.remove('selected'));started=Date.now()}
+const data=new FormData(form),name=String(data.get('name')||'').trim(),text=String(data.get('text')||'').trim(),rating=Number(data.get('rating'));if(!name||!text){status.textContent='Bitte Name und Erfahrung ausfüllen.';return}
+busy=true;send.disabled=true;form.classList.add('sending');status.textContent='Bewertung wird gesendet …';
+try{const c=await config();const r=await fetch('/api/public/recruit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',submissionToken:c.submissionToken,name,text,rating,hp:String(data.get('hp')||''),t:Date.now()-started})});const result=await r.json();if(!r.ok)throw new Error(result.error||'Senden fehlgeschlagen.');
+  form.classList.remove('sending');burst();status.textContent='';
+  document.getElementById('crThanksTxt').textContent=rating>=4?'Wow, '+rating+' Sterne! Deine Bewertung bekommt einen Platz auf unserer Startseite.':'Deine Bewertung ist angekommen – wir geben unser Bestes!';
+  thanks.classList.add('on');thanks.setAttribute('aria-hidden','false');
+  if(rating>=4&&result.review){const c=card(result.review,0,true);wall.prepend(c);head.hidden=false;requestAnimationFrame(()=>c.classList.add('in'));while(wall.children.length>6)wall.lastElementChild.remove()}
+  form.reset();form.querySelectorAll('.selected').forEach(l=>l.classList.remove('selected'));started=Date.now()}
 catch(error){status.textContent=error.message||'Keine Verbindung. Bitte später erneut versuchen.'}
-finally{busy=false;send.disabled=false}
+finally{busy=false;send.disabled=false;form.classList.remove('sending')}
 });
 })();
 </script>
