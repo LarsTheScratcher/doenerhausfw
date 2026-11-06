@@ -248,6 +248,14 @@ h2::after{content:"";display:block;width:64px;height:6px;border-radius:6px;margi
 @keyframes lgEmber{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translate(10px,-260px) scale(.3)}}
 @media(max-width:860px){.logo-stage{max-width:300px}}
 @media(prefers-reduced-motion:reduce){.hero-logo,.logo-ring,.logo-glow,.ember{animation:none!important;opacity:1}.ember{display:none}}
+/* Performance: weiche 60fps statt Ruckeln */
+header nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
+.mobile-menu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.logo-glow{filter:none!important;background:radial-gradient(circle,rgba(255,138,31,.45),rgba(200,22,29,.14) 50%,transparent 70%)!important;will-change:transform,opacity}
+.logo-ring,.hero-logo,.ember,.mq,.band{will-change:transform;backface-visibility:hidden}
+
+.anim-off,.anim-off *{animation-play-state:paused!important}
+html{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -488,5 +496,6 @@ els.forEach((el,i)=>{el.classList.add("rv");el.style.transitionDelay=(i%4)*90+"m
 })();
 </script>
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(_){}});</script>
+<script>(function(){if(!('IntersectionObserver'in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('anim-off',!e.isIntersecting)),{rootMargin:'100px'});document.querySelectorAll('.hero,.logo-stage,.mq,.rc-shell,section').forEach(el=>io.observe(el));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('anim-off',document.hidden))})();</script>
 </body>
 </html>
