@@ -125,7 +125,7 @@ export const Route = createFileRoute("/api/public/recruit")({
             }
             const { data } = await db.from("site_settings").select("value,updated_at").eq("key", key).maybeSingle();
             if (!data) return json({ error: "Bewertung nicht gefunden." }, 404);
-            const { error } = await db.from("site_settings").update({ value: { ...data.value, hidden: b.hidden }, updated_by: admin.username }).eq("key", key);
+            const { error } = await db.from("site_settings").update({ value: { ...(data.value as Record<string, unknown>), hidden: b.hidden }, updated_by: admin.username }).eq("key", key);
             return error ? json({ error: "Speichern fehlgeschlagen." }, 500) : json({ ok: true });
           }
 
