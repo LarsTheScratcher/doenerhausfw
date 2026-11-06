@@ -10,6 +10,7 @@ import {
   sendHook,
   verifySubmission,
   reviewEmbed,
+  REVIEW_PREFIX,
 } from "@/lib/recruit";
 
 // GET  -> öffentliche Banner-/Bewerbungs-Konfiguration (ohne Webhook-URLs)
@@ -89,9 +90,12 @@ export const Route = createFileRoute("/api/public/recruit")({
             if (limited(ip)) return json({ error: "Zu viele Absendungen. Bitte später erneut versuchen." }, 429);
             const cfg = await readConfig(db);
             if (b.action === "review") {
-              if (!cfg.reviewWebhook) return json({ error: "Kundenbewertungen sind noch nicht eingerichtet." }, 503);
-              const ok = await sendHook(cfg.reviewWebhook, reviewEmbed(b));
-              return ok ? json({ ok: true }) : json({ error: "Bewertung konnte nicht gesendet werden. Bitte später erneut versuchen." }, 502);
+              const id = crypto.randomUUID();
+              const rev = { id, name: b.name.trim(), rating: b.rating, text: b.text.trim(), created_at: new Date().toISOString() };
+              const { error } = await db.from("site_settings").upsert({ key: REVIEW_PREFIX + id, value: rev, updated_at: rev.created_at, updated_by: "kunde" });
+              if (error) return json({ error: "Bewertung konnte nicht gespeichert werden." }, 500);
+              if (cfg.reviewWebhook) await sendHook(cfg.reviewWebhook, reviewEmbed(b));
+              return json({ ok: true, review: { name: rev.name, rating: rev.rating, text: rev.text, date: rev.created_at.slice(0, 10) } });
             }
             if (b.action === "apply") {
               if (!cfg.applyOpen) return json({ error: "Aktuell nehmen wir keine Bewerbungen an." }, 403);
@@ -108,6 +112,22 @@ export const Route = createFileRoute("/api/public/recruit")({
           // Ab hier: nur Admin
           const admin = await adminFrom(db, b.token);
           if (!admin) return json({ error: "Nur für Admins." }, 403);
+
+          if (b.action === "reviews") {
+            const { data } = await db.from("site_settings").select("value").like("key", REVIEW_PREFIX + "%").order("updated_at", { ascending: false }).limit(500);
+            return json({ reviews: (data ?? []).map((r: { value: unknown }) => r.value) });
+          }
+          if (b.action === "reviewset" || b.action === "reviewdel") {
+            const key = REVIEW_PREFIX + b.id;
+            if (b.action === "reviewdel") {
+              const { error } = await db.from("site_settings").delete().eq("key", key);
+              return error ? json({ error: "Löschen fehlgeschlagen." }, 500) : json({ ok: true });
+            }
+            const { data } = await db.from("site_settings").select("value,updated_at").eq("key", key).maybeSingle();
+            if (!data) return json({ error: "Bewertung nicht gefunden." }, 404);
+            const { error } = await db.from("site_settings").update({ value: { ...data.value, hidden: b.hidden }, updated_by: admin.username }).eq("key", key);
+            return error ? json({ error: "Speichern fehlgeschlagen." }, 500) : json({ ok: true });
+          }
 
           if (b.action === "load") return json({ config: await readConfig(db) });
 

@@ -62,7 +62,7 @@ export type Campaign = { id: string; title: string; text: string };
 /** Nur das, was Besucher sehen dürfen – ohne Webhook-URLs. */
 export function publicRecruit(cfg: RecruitConfigT, campaigns: Campaign[]) {
   return {
-    reviewEnabled: cfg.reviewWebhook !== "",
+    reviewEnabled: true,
     applyOpen: cfg.applyOpen,
     applyEnabled: cfg.applyOpen && cfg.applyWebhook !== "",
     requestEnabled: cfg.adWebhook !== "",
@@ -140,7 +140,23 @@ export function reviewEmbed(b: z.infer<typeof CustomerReviewBody>) {
   };
 }
 
-export const RecruitPost = z.discriminatedUnion("action", [ApplyBody, AdRequestBody, CustomerReviewBody, SaveBody, LoadBody, TestBody]);
+export const REVIEW_PREFIX = "review:";
+export type StoredReview = { id: string; name: string; rating: number; text: string; created_at: string; hidden?: boolean };
+export const ReviewListBody = z.object({ action: z.literal("reviews"), token: z.string().max(100) });
+export const ReviewSetBody = z.object({ action: z.literal("reviewset"), token: z.string().max(100), id: z.string().uuid(), hidden: z.boolean() });
+export const ReviewDelBody = z.object({ action: z.literal("reviewdel"), token: z.string().max(100), id: z.string().uuid() });
+
+/** Startseite: nur sichtbare Bewertungen mit mindestens 4 Sternen, neueste zuerst, max. 6. */
+export function featuredReviews(rows: { value: unknown }[], max = 6) {
+  return rows
+    .map((r) => r.value as StoredReview)
+    .filter((r) => r && typeof r.rating === "number" && r.rating >= 4 && !r.hidden)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, max)
+    .map(({ name, rating, text, created_at }) => ({ name, rating, text, date: created_at.slice(0, 10) }));
+}
+
+export const RecruitPost = z.discriminatedUnion("action", [ApplyBody, AdRequestBody, CustomerReviewBody, SaveBody, LoadBody, TestBody, ReviewListBody, ReviewSetBody, ReviewDelBody]);
 
 /** Aktive Werbeaktionen aus dem Panel (panel:ads:*), nur im Zeitraum und mit Status "Aktiv". */
 export function activeCampaigns(rows: { value: { id: string; data: Record<string, unknown> } }[]): Campaign[] {
