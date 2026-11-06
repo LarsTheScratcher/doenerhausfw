@@ -189,7 +189,7 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
     <div id="setRecruit" class="hide">
       <div class="err" id="rcSetMsg" role="status"></div>
       <h3>Kundenbewertungen</h3>
-      <div class="grp"><div class="f"><label for="rcHookReview">Webhook-URL für Kundenbewertungen</label><input id="rcHookReview" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestReview">Test: Kundenbewertungen</button></div>
+      <div class="grp"><div class="f"><label for="rcHookReview">Webhook-URL für Kundenbewertungen</label><input id="rcHookReview" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestReview">Test: Kundenbewertungen</button></div><div class="grp"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Eingegangene Bewertungen</strong><button type="button" class="btn sec sm" id="rcRevLoad">Aktualisieren</button></div><p style="opacity:.75;margin:.3rem 0 .6rem">Ab 4 Sternen erscheinen sie automatisch auf der Startseite (max. 6 neueste). Ausblenden entfernt sie dort.</p><div id="rcRevList"></div></div>
       <h3>Bewerbungen</h3>
       <div class="grp">
         <div class="f"><label class="chk"><input type="checkbox" id="rcOpen"> Bewerbungen annehmen (Menü &amp; Banner auf der Website)</label></div>
@@ -579,7 +579,7 @@ async function loadRc(){
   say("Lädt …",true);
   const r=await post(RC,{action:"load",token:me.t});
   if(!r.ok){say(r.error||"Einstellungen konnten nicht geladen werden.");return}
-  rc=r.config;fill();say("",true);loaded=true;loadAds();
+  rc=r.config;fill();say("",true);loaded=true;loadAds();loadRev();
 }
 $$(".chipb").forEach(b=>b.addEventListener("click",()=>{
   const k=b.dataset.set;$$(".chipb").forEach(x=>x.setAttribute("aria-selected",x===b));
@@ -602,6 +602,15 @@ const test=which=>async()=>{
 };
 $("#rcTestA").onclick=test("apply");$("#rcTestB").onclick=test("ad");
 $("#rcTestReview").onclick=test("review");
+async function loadRev(){const box=$("#rcRevList");box.textContent="Lädt …";const r=await post(RC,{action:"reviews",token:me.t});
+  if(!r.ok){box.textContent=r.error||"Konnte nicht geladen werden.";return}
+  const list=(r.reviews||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  if(!list.length){box.textContent="Noch keine Bewertungen.";return}
+  box.innerHTML=list.map(v=>`<div class="prow" style="display:flex;gap:.8rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line);${v.hidden?"opacity:.5":""}"><div style="flex:1"><div><b style="color:#F0B232">${"★".repeat(v.rating)}${"☆".repeat(5-v.rating)}</b> · <b>${esc(v.name)}</b> <small>${esc(new Date(v.created_at).toLocaleString("de-DE"))}</small>${v.rating>=4&&!v.hidden?' <small style="color:var(--ok)">· auf Startseite</small>':""}</div><div>${esc(v.text)}</div></div><button type="button" class="btn sec sm" data-rh="${esc(v.id)}" data-h="${v.hidden?0:1}">${v.hidden?"Einblenden":"Ausblenden"}</button><button type="button" class="btn sec sm" data-rd="${esc(v.id)}">Löschen</button></div>`).join("")}
+$("#rcRevLoad").onclick=loadRev;
+$("#rcRevList").addEventListener("click",async e=>{const h=e.target.closest("[data-rh]"),d=e.target.closest("[data-rd]");
+  if(h){const r=await post(RC,{action:"reviewset",token:me.t,id:h.dataset.rh,hidden:h.dataset.h==="1"});r.ok?(good(),loadRev()):(say(r.error),bad())}
+  if(d&&confirm("Bewertung endgültig löschen?")){const r=await post(RC,{action:"reviewdel",token:me.t,id:d.dataset.rd});r.ok?(good(),loadRev(),audit("warn","Kundenbewertung gelöscht","",{discord:false})):(say(r.error),bad())}});
 
 /* Werbeaktionen (Panel-Kategorie "ads") */
 async function loadAds(){
