@@ -164,6 +164,11 @@ dialog.rc-dlg.out .rc-card{animation:rcOut .25s ease both}
 
 @media(max-width:560px){.rc-head{padding:1rem 1rem .7rem}.rc-prog,.rc-body{padding-left:1rem;padding-right:1rem}.rc-foot{padding:.8rem 1rem 1rem}.rc-card{border-radius:26px}.rc-labels span{font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){.rc-shell,.rc-ico,.rc-pc,.rc-card,.rc-step,.rc-sum div,.rc-badge,.rc-st.on,.rc-closed .big{animation:none!important;opacity:1!important;transform:none!important}.rc-badge path{animation:none;stroke-dashoffset:0}.rc-slide,.rc-fill{transition:none}.rc-time{display:none}.rc-pc[aria-checked=true] .ck{transform:scale(1);animation:none}}
+/* Performance */
+.rc-shell{animation:none!important;overflow:hidden;background:var(--sumac)!important;isolation:isolate}
+.rc-shell::before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(var(--sumac),var(--saffron),#8CA550,var(--saffron),var(--sumac));animation:rcSpinAround 6s linear infinite;will-change:transform}
+.rc-inner{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
+@media(prefers-reduced-motion:reduce){.rc-shell::before{animation:none}}
 </style>
 
 <div class="rc-banner" id="rcBanner" hidden aria-label="Aktuelles vom Döner Haus" role="region">
