@@ -14,3 +14,4 @@
 
 - Recruitment configuration uses a dedicated site_settings key; public responses omit webhook URLs, submissions require a same-origin form cookie/token, and admin changes verify staff sessions; why: preserve the HTML integration without exposing private destinations.
 - Customer reviews reuse recruitment configuration and its session-verified webhook submission endpoint; the public review form is a separate injected HTML fragment so the original page stays self-contained.
+- Vouchers use a private Cloud table and a custom staff-session verified endpoint; only admins create/list/cancel, staff check/redeem, and redemption uses a conditional atomic update to prevent double spending. The panel is injected as an HTML fragment to preserve the original staff page.

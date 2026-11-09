@@ -15,6 +15,7 @@ import { Route as ApiPublicPanelRouteImport } from './routes/api/public/panel'
 import { Route as ApiPublicRecruitRouteImport } from './routes/api/public/recruit'
 import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
+import { Route as ApiPublicVouchersRouteImport } from './routes/api/public/vouchers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
   path: '/api/public/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVouchersRoute = ApiPublicVouchersRouteImport.update({
+  id: '/api/public/vouchers',
+  path: '/api/public/vouchers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/vouchers': typeof ApiPublicVouchersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/vouchers': typeof ApiPublicVouchersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/vouchers': typeof ApiPublicVouchersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
+    | '/api/public/vouchers'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
+    | '/api/public/vouchers'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/api/public/recruit'
     | '/api/public/site'
     | '/api/public/staff'
+    | '/api/public/vouchers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   ApiPublicRecruitRoute: typeof ApiPublicRecruitRoute
   ApiPublicSiteRoute: typeof ApiPublicSiteRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
+  ApiPublicVouchersRoute: typeof ApiPublicVouchersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/vouchers': {
+      id: '/api/public/vouchers'
+      path: '/api/public/vouchers'
+      fullPath: '/api/public/vouchers'
+      preLoaderRoute: typeof ApiPublicVouchersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRecruitRoute: ApiPublicRecruitRoute,
   ApiPublicSiteRoute: ApiPublicSiteRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,
+  ApiPublicVouchersRoute: ApiPublicVouchersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

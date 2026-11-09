@@ -85,6 +85,51 @@ export type Database = {
           },
         ]
       }
+      staff_vouchers: {
+        Row: {
+          amount_cents: number
+          cancelled_at: string | null
+          cancelled_by: string | null
+          code: string
+          created_at: string
+          created_by: string
+          expires_on: string | null
+          id: string
+          note: string
+          redeemed_at: string | null
+          redeemed_by: string | null
+          status: string
+        }
+        Insert: {
+          amount_cents: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          code: string
+          created_at?: string
+          created_by: string
+          expires_on?: string | null
+          id?: string
+          note?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          status?: string
+        }
+        Update: {
+          amount_cents?: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_on?: string | null
+          id?: string
+          note?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

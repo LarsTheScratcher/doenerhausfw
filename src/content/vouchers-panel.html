@@ -1,0 +1,121 @@
+<style>
+#v-vouchers h3{margin:1.4rem 0 .8rem}
+.voucher-create{max-width:600px;margin-bottom:1.5rem}
+.voucher-tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:1rem 0}
+.voucher-tools .f{flex:1;min-width:180px;margin:0}
+.voucher-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;padding:1rem 0;border-top:1px solid var(--line)}
+.voucher-item code{overflow-wrap:anywhere;display:inline-block;letter-spacing:0}
+.voucher-item .acts{grid-column:1/-1}
+.voucher-item .price{font-size:1.5rem}
+.voucher-result{border-left:4px solid var(--saffron);padding:1rem;margin:1rem 0;background:var(--glass2);border-radius:8px}
+.voucher-result.success{border-color:var(--ok);animation:pop .3s ease both}
+.voucher-result p{margin:.35rem 0}
+#voucherMsg{color:var(--muted)}
+#voucherMsg.error{color:var(--sumac)}
+#voucherMsg.success{color:var(--ok)}
+#voucherPrint{display:none}
+.voucher-paper{padding:2rem;border:2px dashed var(--sumac);border-radius:8px;max-width:580px;color:var(--ink);background:var(--bg)}
+.voucher-paper h1{font-size:1.5rem}.voucher-paper .value{font-size:3rem;font-weight:800;margin:1rem 0}
+.voucher-paper code{font-size:1.2rem;overflow-wrap:anywhere}
+@media(max-width:560px){.voucher-item{grid-template-columns:minmax(0,1fr)}.voucher-item .price{text-align:left}.voucher-tools>.btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.voucher-result.success{animation:none}}
+@media print{body.voucher-printing>.wrap,body.voucher-printing>dialog{display:none!important}body.voucher-printing{background:var(--bg)}body.voucher-printing::before{display:none}body.voucher-printing #voucherPrint{display:block}}
+</style>
+<template id="voucherTemplate">
+  <section id="v-vouchers" class="panel g hide">
+    <div class="row"><h2>Gutscheine</h2><button type="button" class="btn sec sm adminonly" id="voucherReload">↻ Aktualisieren</button></div>
+    <div id="voucherMsg" role="status" aria-live="polite"></div>
+    <div class="adminonly">
+      <h3>Gutschein erstellen</h3>
+      <form id="voucherCreate" class="voucher-create">
+        <div class="two">
+          <div class="f"><label for="voucherAmount">Wert in €</label><input id="voucherAmount" type="number" min="0.01" max="10000" step="0.01" placeholder="25,00" required></div>
+          <div class="f"><label for="voucherExpiry">Gültig bis (optional)</label><input id="voucherExpiry" type="date"></div>
+        </div>
+        <div class="f"><label for="voucherNote">Interne Notiz (optional)</label><input id="voucherNote" maxlength="120" placeholder="Anlass oder Empfänger" autocomplete="off"></div>
+        <button type="submit" class="btn">＋ Gutschein erstellen</button>
+      </form>
+      <div id="voucherCreated" aria-live="polite"></div>
+    </div>
+    <h3>Gutschein einlösen</h3>
+    <form id="voucherCheck" class="voucher-tools">
+      <div class="f"><label for="voucherCode">Gutschein-Code</label><input id="voucherCode" placeholder="HDK-XXXXXXXX-XXXXXXXX" maxlength="21" required autocomplete="off" spellcheck="false"></div>
+      <button type="submit" class="btn sec">✓ Prüfen</button>
+    </form>
+    <div id="voucherChecked" aria-live="polite"></div>
+    <div class="adminonly">
+      <h3>Alle Gutscheine</h3>
+      <div class="voucher-tools"><div class="f"><label for="voucherSearch">Suche</label><input id="voucherSearch" type="search" placeholder="Code oder Notiz …"></div><div class="f"><label for="voucherFilter">Status</label><select id="voucherFilter"><option value="">Alle</option><option value="active">Aktiv</option><option value="redeemed">Eingelöst</option><option value="expired">Abgelaufen</option><option value="cancelled">Gesperrt</option></select></div></div>
+      <div id="voucherList"></div>
+    </div>
+  </section>
+</template>
+<div id="voucherPrint"></div>
+<script>
+(()=>{
+  const template=document.querySelector("#voucherTemplate"),app=document.querySelector("#app"),tabs=app?.querySelector(".tabs");
+  if(!template||!app||!tabs)return;
+  app.append(template.content.cloneNode(true));
+  const tab=document.createElement("button");tab.type="button";tab.className="tab";tab.setAttribute("role","tab");tab.setAttribute("aria-selected","false");tab.dataset.v="vouchers";tab.textContent="Gutscheine";tabs.append(tab);
+  let rows=[],today="",checked=null,busy=false;
+  const labels={active:"Aktiv",redeemed:"Eingelöst",cancelled:"Gesperrt",expired:"Abgelaufen"};
+  const state=v=>v.status==="active"&&v.expires_on&&v.expires_on<today?"expired":v.status;
+  const date=d=>d?new Date(d+"T12:00:00").toLocaleDateString("de-DE"):"Unbegrenzt";
+  const value=v=>eur(v.amount_cents/100);
+  const say=(text,kind="")=>{const box=$("#voucherMsg");box.className=kind;box.textContent=text};
+  async function post(body){
+    if(!me?.t)return{ok:false,error:"Bitte erneut anmelden."};
+    try{const r=await fetch("/api/public/vouchers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:me.t})});return{...await r.json(),ok:r.ok}}catch(_){return{ok:false,error:"Keine Verbindung. Bitte erneut versuchen."}}
+  }
+  const actions=v=>`<div class="acts"><button type="button" class="btn sec sm" data-vcopy="${esc(v.code)}" aria-label="Code kopieren" title="Code kopieren">⧉ Kopieren</button><button type="button" class="btn sec sm" data-vprint="${esc(v.id)}" title="Gutschein drucken">▣ Drucken</button></div>`;
+  function result(v,success=false){return `<div class="voucher-result${success?" success":""}"><strong>${success?"✓ Gutschein erstellt":"Gutschein gültig"}</strong><p class="price">${value(v)}</p><p><code>${esc(v.code)}</code></p><p class="meta">Gültig bis: ${esc(date(v.expires_on))} · Einmalig einlösbar</p>${actions(v)}</div>`}
+  function render(){
+    const q=$("#voucherSearch").value.trim().toLowerCase(),filter=$("#voucherFilter").value;
+    const list=rows.filter(v=>(!filter||state(v)===filter)&&[v.code,v.note].join(" ").toLowerCase().includes(q));
+    $("#voucherList").innerHTML=list.length?list.map(v=>`<article class="voucher-item"><div><code>${esc(v.code)}</code> <span class="st">${labels[state(v)]}</span><div class="meta">Gültig bis: ${esc(date(v.expires_on))}</div>${v.note?`<div>${esc(v.note)}</div>`:""}<div class="meta">Erstellt von ${esc(v.created_by)} · ${esc(new Date(v.created_at).toLocaleString("de-DE"))}</div>${v.redeemed_at?`<div class="meta">Eingelöst von ${esc(v.redeemed_by)} · ${esc(new Date(v.redeemed_at).toLocaleString("de-DE"))}</div>`:""}</div><div class="price">${value(v)}</div>${state(v)==="active"?actions(v)+`<div class="acts"><button type="button" class="btn sec sm" data-vcancel="${esc(v.id)}">Gutschein sperren</button></div>`:""}</article>`).join(""):'<p class="empty">Keine Gutscheine gefunden.</p>';
+    if(rows.length===1000)$("#voucherList").insertAdjacentHTML("beforeend",'<p class="meta">Die 1.000 neuesten Gutscheine werden angezeigt.</p>');
+  }
+  async function reload(){
+    if(me?.role!=="admin")return;
+    $("#voucherList").textContent="Gutscheine werden geladen …";
+    const r=await post({action:"list"});
+    if(!r.ok){$("#voucherList").textContent=r.error;return}
+    rows=r.vouchers;today=r.today;$("#voucherExpiry").min=today;render();
+  }
+  tab.onclick=()=>{
+    if(!me)return;
+    $$(".tab").forEach(t=>t.setAttribute("aria-selected",t===tab));$$(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="v-vouchers"));
+    $("#v-vouchers").querySelectorAll(".adminonly").forEach(e=>e.classList.toggle("hide",me.role!=="admin"));reload();
+  };
+  $("#voucherReload").onclick=reload;$("#voucherSearch").oninput=render;$("#voucherFilter").onchange=render;
+  $("#voucherCreate").onsubmit=async e=>{
+    e.preventDefault();if(busy||me?.role!=="admin")return;busy=true;
+    const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;say("Gutschein wird erstellt …");
+    const r=await post({action:"create",amountCents:Math.round(Number($("#voucherAmount").value)*100),expiresOn:$("#voucherExpiry").value||null,note:$("#voucherNote").value});
+    busy=false;btn.disabled=false;
+    if(!r.ok){say(r.error,"error");return}
+    rows.unshift(r.voucher);$("#voucherCreated").innerHTML=result(r.voucher,true);e.target.reset();say("Gutschein erstellt und gespeichert.","success");good();await reload();
+  };
+  $("#voucherCode").oninput=()=>{checked=null;$("#voucherChecked").replaceChildren()};
+  $("#voucherCheck").onsubmit=async e=>{
+    e.preventDefault();if(busy)return;busy=true;checked=null;$("#voucherChecked").replaceChildren();
+    const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;say("Gutschein wird geprüft …");
+    const r=await post({action:"check",code:$("#voucherCode").value.trim().toUpperCase()});busy=false;btn.disabled=false;
+    if(!r.ok){say(r.error,"error");return}
+    checked=r.voucher;say("");
+    $("#voucherChecked").innerHTML=`<div class="voucher-result"><strong>✓ Gutschein gültig</strong><p class="price">${value(checked)}</p><p><code>${esc(checked.code)}</code></p><p class="meta">Gültig bis: ${esc(date(checked.expires_on))}</p><button type="button" class="btn" id="voucherRedeem">${value(checked)} jetzt einlösen</button></div>`;
+    $("#voucherRedeem").onclick=async()=>{
+      if(busy||!checked||!confirm(value(checked)+" Gutschein jetzt vollständig einlösen? Dieser Vorgang kann nicht rückgängig gemacht werden."))return;
+      busy=true;$("#voucherRedeem").disabled=true;const r=await post({action:"redeem",code:checked.code});busy=false;checked=null;
+      if(!r.ok){$("#voucherChecked").replaceChildren();say(r.error,"error");return}
+      $("#voucherChecked").innerHTML=`<div class="voucher-result success"><strong>✓ ${value(r.voucher)} erfolgreich eingelöst</strong><p><code>${esc(r.voucher.code)}</code></p></div>`;say("Einlösung gespeichert.","success");good();reload();
+    };
+  };
+  $("#v-vouchers").addEventListener("click",async e=>{
+    const copy=e.target.closest("[data-vcopy]"),print=e.target.closest("[data-vprint]"),cancel=e.target.closest("[data-vcancel]");
+    if(copy){try{await navigator.clipboard.writeText(copy.dataset.vcopy);say("Code kopiert.","success")}catch(_){say("Kopieren nicht möglich. Bitte den Code markieren und kopieren.","error")}}
+    if(print){const v=rows.find(v=>v.id===print.dataset.vprint);if(!v)return;$("#voucherPrint").innerHTML=`<div class="voucher-paper"><h1>Döner Haus Falkenwalde</h1><h2>Gutschein</h2><div class="value">${value(v)}</div><code>${esc(v.code)}</code><p>Gültig bis: ${esc(date(v.expires_on))}</p><p>Einmalig und vollständig einlösbar.</p></div>`;document.body.classList.add("voucher-printing");window.print();document.body.classList.remove("voucher-printing")}
+    if(cancel){if(busy||me?.role!=="admin"||!confirm("Gutschein sperren? Er kann danach nicht mehr eingelöst werden."))return;busy=true;cancel.disabled=true;const r=await post({action:"cancel",id:cancel.dataset.vcancel});busy=false;if(r.ok){say("Gutschein gesperrt.","success");$("#voucherCreated").replaceChildren();reload()}else{say(r.error,"error");cancel.disabled=false}}
+  });
+})();
+</script>
