@@ -369,12 +369,49 @@ html{scroll-behavior:smooth}
   </div>
 </div></section>
 
-<section id="discord" style="padding-top:0"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:center">
-  <div style="max-width:420px">
+<section id="discord" style="padding-top:0"><div class="wrap">
+<style>
+.dc{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch;padding:32px;border-radius:28px;background:var(--glass-strong,var(--surface));border:1px solid var(--line);box-shadow:var(--drop,none)}
+.dc h2{margin-top:0}.dc-live{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;color:var(--sumac);margin:.2rem 0 1.2rem}
+.dc-live i{width:10px;height:10px;border-radius:50%;background:#3BA55D;box-shadow:0 0 0 0 rgba(59,165,93,.6);animation:dcP 2s infinite}
+@keyframes dcP{70%{box-shadow:0 0 0 10px rgba(59,165,93,0)}100%{box-shadow:0 0 0 0 rgba(59,165,93,0)}}
+.dc-list{list-style:none;margin:0;padding:12px;border-radius:20px;background:var(--surface);border:1px solid var(--line);max-height:320px;overflow:auto;display:grid;gap:6px;align-content:start}
+.dc-list li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;transition:background .15s}
+.dc-list li:hover{background:var(--line)}
+.dc-av{position:relative;width:34px;height:34px;flex:none}.dc-av img{width:34px;height:34px;border-radius:50%;background:var(--line)}
+.dc-av b{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--surface);background:#3BA55D}
+.dc-av b.idle{background:var(--saffron)}.dc-av b.dnd{background:var(--sumac)}
+.dc-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dc-more{color:var(--muted);justify-content:center}
+@media(max-width:760px){.dc{grid-template-columns:1fr;padding:22px}}
+@media(prefers-reduced-motion:reduce){.dc-live i{animation:none}}
+</style>
+<div class="dc">
+  <div>
     <h2>Unser Discord</h2>
-    <p>Komm auf unseren Discord-Server – News, Aktionen und direkter Kontakt zum Team.</p>
+    <p id="dcName" style="font-weight:600;margin:0"></p>
+    <p class="dc-live"><i></i><span id="dcCount">Lädt …</span></p>
+    <p>News, Aktionen und direkter Draht zum Team – komm vorbei und sag Hallo.</p>
+    <a id="dcJoin" class="btn" href="https://discord.com/invite/wgSTFvJK" target="_blank" rel="noopener">Server beitreten</a>
   </div>
-  <iframe src="https://discord.com/widget?id=1545499901469786152&amp;theme=dark" title="Discord-Server" width="350" height="500" loading="lazy" allowtransparency="true" frameborder="0" style="max-width:100%;border-radius:16px;border:0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+  <ul class="dc-list" id="dcList" aria-label="Gerade online"></ul>
+</div>
+<script>
+(function(){
+  var L=document.getElementById('dcList');
+  fetch('https://discord.com/api/guilds/1545499901469786152/widget.json').then(function(r){return r.json()}).then(function(d){
+    if(d.name)document.getElementById('dcName').textContent=d.name;
+    document.getElementById('dcCount').textContent=(d.presence_count||0)+' Mitglieder online';
+    if(d.instant_invite)document.getElementById('dcJoin').href=d.instant_invite;
+    var m=d.members||[];
+    m.slice(0,30).forEach(function(u){
+      var li=document.createElement('li'),av=document.createElement('span'),img=document.createElement('img'),dot=document.createElement('b'),n=document.createElement('span');
+      av.className='dc-av';img.src=u.avatar_url;img.alt='';img.loading='lazy';dot.className=u.status;av.append(img,dot);
+      n.textContent=u.username;li.append(av,n);L.append(li);
+    });
+    if(m.length>30){var x=document.createElement('li');x.className='dc-more';x.textContent='+ '+(m.length-30)+' weitere';L.append(x);}
+  }).catch(function(){document.getElementById('dcCount').textContent='Jetzt beitreten';L.hidden=true;});
+})();
+</script>
 </div></section>
 </main>
 
