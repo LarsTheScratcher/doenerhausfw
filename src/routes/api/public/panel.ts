@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/public/panel")({
       if (error) return json({ error: "Speichern fehlgeschlagen." }, 500);
       const label = { reviews: "Interne Bewertung", ads: "Werbeaktion", support: "Support-Anfrage" }[body.kind as string] ?? "Panel-Eintrag";
       const d = value as Record<string, unknown>;
-      await notify(db, "supportWebhook", staffEmbed(`🛠️ ${label} ${previous ? "aktualisiert" : "erstellt"}`, account.username, String(d.title ?? d.subject ?? d.name ?? id) + (d.status ? ` · Status: ${d.status}` : "")));
+      await notify(db, "supportWebhook", staffEmbed(`🛠️ ${label} ${previous ? "aktualisiert" : "erstellt"}`, account.username, String(d["title"] ?? d["subject"] ?? d["name"] ?? id) + (d["status"] ? ` · Status: ${d["status"]}` : "")));
       return json({ ok: true, record });
     } catch {
       return json({ error: "Keine Verbindung. Bitte später erneut versuchen." }, 500);
