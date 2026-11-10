@@ -59,6 +59,33 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_loyalty_cards: {
+        Row: {
+          discord_name: string
+          free_redeemed: number
+          id: string
+          stamps: number
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          discord_name: string
+          free_redeemed?: number
+          id?: string
+          stamps?: number
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          discord_name?: string
+          free_redeemed?: number
+          id?: string
+          stamps?: number
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       staff_sessions: {
         Row: {
           created_at: string
@@ -135,7 +162,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      loyalty_stamp: {
+        Args: { _by: string; _name: string }
+        Returns: {
+          discord_name: string
+          free_redeemed: number
+          id: string
+          stamps: number
+          updated_at: string
+          updated_by: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "staff_loyalty_cards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never

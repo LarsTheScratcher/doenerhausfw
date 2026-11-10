@@ -15,6 +15,13 @@
       "when": 1794256811792,
       "tag": "0001_staff_vouchers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794309223395,
+      "tag": "0002_create_staff_loyalty_cards",
+      "breakpoints": true
     }
   ]
 }
