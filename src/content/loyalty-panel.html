@@ -1,0 +1,68 @@
+<style>
+#v-loyalty h3{margin:1.4rem 0 .8rem}
+.loy-card{border-radius:20px;padding:1.4rem;margin:1rem 0;background:var(--glass2);border:1px solid var(--line);max-width:620px}
+.loy-card .nm{font-weight:800;font-size:1.2rem}
+.loy-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin:1rem 0;max-width:360px}
+.loy-dots span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--sumac);display:grid;place-items:center;font-size:1.2rem;transition:transform .2s,background .2s}
+.loy-dots span.on{background:var(--sumac);border-style:solid;color:var(--on-sumac,#fff);animation:pop .3s ease both}
+.loy-dots span.gift{border-color:var(--saffron)}
+.loy-dots span.gift.on{background:var(--saffron);color:#2B1519}
+.loy-acts{display:flex;gap:.6rem;flex-wrap:wrap}
+.loy-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem;padding:.9rem 0;border-top:1px solid var(--line);align-items:center}
+.loy-bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.loy-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sumac),var(--saffron));border-radius:99px}
+#loyMsg{color:var(--muted)}#loyMsg.error{color:var(--sumac)}#loyMsg.success{color:var(--ok)}
+@media(prefers-reduced-motion:reduce){.loy-dots span.on{animation:none}}
+</style>
+<template id="loyaltyTemplate">
+  <section id="v-loyalty" class="panel g hide">
+    <div class="row"><h2>Treuekarte</h2><button type="button" class="btn sec sm adminonly" id="loyReload">↻ Aktualisieren</button></div>
+    <div id="loyMsg" role="status" aria-live="polite"></div>
+    <form id="loyFind" class="voucher-tools">
+      <div class="f"><label for="loyName">Discord-Name</label><input id="loyName" maxlength="40" required autocomplete="off" spellcheck="false" placeholder="z. B. nutzername"></div>
+      <button type="submit" class="btn sec">Karte anzeigen</button>
+    </form>
+    <div id="loyCard"></div>
+    <div class="adminonly"><h3>Alle Karten</h3><div id="loyList"></div></div>
+  </section>
+</template>
+<script>
+(()=>{
+  const tpl=document.querySelector("#loyaltyTemplate"),app=document.querySelector("#app"),tabs=app?.querySelector(".tabs");
+  if(!tpl||!app||!tabs)return;
+  app.append(tpl.content.cloneNode(true));
+  const tab=document.createElement("button");tab.type="button";tab.className="tab";tab.setAttribute("role","tab");tab.setAttribute("aria-selected","false");tab.dataset.v="loyalty";tab.textContent="Treuekarte";
+  const vt=tabs.querySelector('[data-v="vouchers"]');vt?vt.after(tab):tabs.append(tab);
+  const MAX=10;let card=null,busy=false;
+  const say=(t,k="")=>{const b=$("#loyMsg");b.className=k;b.textContent=t};
+  async function post(body){if(!me?.t)return{ok:false,error:"Bitte erneut anmelden."};try{const r=await fetch("/api/public/loyalty",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:me.t})});return{...await r.json().catch(()=>({})),ok:r.ok}}catch(_){return{ok:false,error:"Keine Verbindung. Bitte erneut versuchen."}}}
+  function draw(){
+    if(!card){$("#loyCard").replaceChildren();return}
+    const dots=Array.from({length:MAX},(_,i)=>`<span class="${i<card.stamps?"on":""}${i===MAX-1?" gift":""}" aria-hidden="true">${i===MAX-1?"🎁":i<card.stamps?"✓":""}</span>`).join("");
+    $("#loyCard").innerHTML=`<div class="loy-card"><div class="nm">${esc(card.discord_name)}</div><div class="meta">${card.stamps}/${MAX} Stempel · ${card.free_redeemed}× Gratis-Döner eingelöst</div><div class="loy-dots" role="img" aria-label="${card.stamps} von ${MAX} Stempeln">${dots}</div><div class="loy-acts"><button type="button" class="btn" id="loyStamp" ${card.stamps>=MAX?"disabled":""}>＋ Stempel vergeben</button><button type="button" class="btn sec" id="loyFree" ${card.stamps<MAX?"disabled":""}>🎁 Gratis-Döner einlösen</button></div></div>`;
+    $("#loyStamp").onclick=()=>act("stamp");$("#loyFree").onclick=()=>{if(confirm("Gratis-Döner für "+card.discord_name+" jetzt einlösen?"))act("redeem_free")};
+  }
+  async function act(action){
+    if(busy||!card)return;busy=true;const r=await post({action,name:card.discord_name});busy=false;
+    if(!r.ok){say(r.error,"error");bad?.();return}
+    card=r.card;draw();say(action==="stamp"?"Stempel vergeben.":"Gratis-Döner eingelöst – Karte zurückgesetzt.","success");good?.();reload();
+  }
+  async function reload(){
+    if(me?.role!=="admin")return;$("#loyList").textContent="Lädt …";
+    const r=await post({action:"list"});if(!r.ok){$("#loyList").textContent=r.error;return}
+    $("#loyList").innerHTML=r.cards.length?r.cards.map(c=>`<article class="loy-item"><div><b>${esc(c.discord_name)}</b> <span class="meta">· ${c.stamps}/${MAX} · ${c.free_redeemed}× gratis · ${esc(new Date(c.updated_at).toLocaleString("de-DE"))} von ${esc(c.updated_by)}</span></div><div><button type="button" class="btn sec sm" data-lopen="${esc(c.discord_name)}">Öffnen</button> <button type="button" class="btn sec sm" data-ldel="${esc(c.id)}">Löschen</button></div><div class="loy-bar"><i style="width:${c.stamps*10}%"></i></div></article>`).join(""):'<p class="empty">Noch keine Treuekarten.</p>';
+  }
+  tab.onclick=()=>{
+    if(!me)return;
+    $$(".tab").forEach(t=>t.setAttribute("aria-selected",t===tab));$$(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="v-loyalty"));
+    $("#v-loyalty").querySelectorAll(".adminonly").forEach(e=>e.classList.toggle("hide",me.role!=="admin"));reload();
+  };
+  $("#loyReload").onclick=reload;
+  $("#loyFind").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;say("Lädt …");const r=await post({action:"get",name:$("#loyName").value.trim()});busy=false;if(!r.ok){say(r.error,"error");return}say("");card=r.card;draw()};
+  $("#loyList").addEventListener("click",async e=>{
+    const o=e.target.closest("[data-lopen]"),d=e.target.closest("[data-ldel]");
+    if(o){$("#loyName").value=o.dataset.lopen;$("#loyFind").requestSubmit()}
+    if(d&&confirm("Treuekarte endgültig löschen?")){const r=await post({action:"delete",id:d.dataset.ldel});r.ok?(say("Karte gelöscht.","success"),card=null,draw(),reload()):say(r.error,"error")}
+  });
+})();
+</script>

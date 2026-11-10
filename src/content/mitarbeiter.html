@@ -189,7 +189,7 @@ code{background:var(--glass2);padding:.1rem .4rem;border-radius:8px}
     <div id="setRecruit" class="hide">
       <div class="err" id="rcSetMsg" role="status"></div>
       <h3>Kundenbewertungen</h3>
-      <div class="grp"><div class="f"><label for="rcHookReview">Webhook-URL für Kundenbewertungen</label><input id="rcHookReview" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestReview">Test: Kundenbewertungen</button></div><div class="grp"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Eingegangene Bewertungen</strong><button type="button" class="btn sec sm" id="rcRevLoad">Aktualisieren</button></div><p style="opacity:.75;margin:.3rem 0 .6rem">Ab 4 Sternen erscheinen sie automatisch auf der Startseite (max. 6 neueste). Ausblenden entfernt sie dort.</p><div id="rcRevList"></div></div>
+      <div class="grp"><div class="f"><label for="rcHookReview">Webhook-URL für Kundenbewertungen</label><input id="rcHookReview" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestReview">Test: Kundenbewertungen</button></div><div class="grp"><div class="f"><label for="rcHookOrder">Webhook-URL für Großbestellungen</label><input id="rcHookOrder" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestOrder">Test: Großbestellungen</button></div><div class="grp"><div class="f"><label for="rcHookVoucher">Webhook-URL für Gutscheine (erstellt/eingelöst/gesperrt)</label><input id="rcHookVoucher" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestVoucher">Test: Gutscheine</button></div><div class="grp"><div class="f"><label for="rcHookLoyalty">Webhook-URL für Treuekarte (Stempel & Gratis-Döner)</label><input id="rcHookLoyalty" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestLoyalty">Test: Treuekarte</button></div><div class="grp"><div class="f"><label for="rcHookSupport">Webhook-URL für Support- & Panel-Einträge</label><input id="rcHookSupport" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestSupport">Test: Support- & Panel-Einträge</button></div><div class="grp"><div class="f"><label for="rcHookLogin">Webhook-URL für Mitarbeiter-Anmeldungen</label><input id="rcHookLogin" type="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div><button type="button" class="btn sec sm" id="rcTestLogin">Test: Mitarbeiter-Anmeldungen</button></div><div class="grp"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Eingegangene Bewertungen</strong><button type="button" class="btn sec sm" id="rcRevLoad">Aktualisieren</button></div><p style="opacity:.75;margin:.3rem 0 .6rem">Ab 4 Sternen erscheinen sie automatisch auf der Startseite (max. 6 neueste). Ausblenden entfernt sie dort.</p><div id="rcRevList"></div></div>
       <h3>Bewerbungen</h3>
       <div class="grp">
         <div class="f"><label class="chk"><input type="checkbox" id="rcOpen"> Bewerbungen annehmen (Menü &amp; Banner auf der Website)</label></div>
@@ -557,18 +557,25 @@ function drawPos(){
 }
 function fill(){
   $("#rcHookReview").value=rc.reviewWebhook||"";
+  $("#rcHookOrder").value=rc.orderWebhook||"";
+  $("#rcHookVoucher").value=rc.voucherWebhook||"";
+  $("#rcHookLoyalty").value=rc.loyaltyWebhook||"";
+  $("#rcHookSupport").value=rc.supportWebhook||"";
+  $("#rcHookLogin").value=rc.loginWebhook||"";
+
   $("#rcOpen").checked=rc.applyOpen;$("#rcHookA").value=rc.applyWebhook;$("#rcWelcome").value=rc.welcome;
   $("#rcBanOn").checked=rc.bannerOn;$("#rcBanT").value=rc.bannerTitle;$("#rcBanC").value=rc.bannerCta;$("#rcBanX").value=rc.bannerText;
   $("#rcCamp").checked=rc.showCampaigns;$("#rcHookB").value=rc.adWebhook;drawPos();
 }
 function collect(){
   const hookOk=v=>v===""||okUrl(v);
-  const c={reviewWebhook:$("#rcHookReview").value.trim(),applyOpen:$("#rcOpen").checked,applyWebhook:$("#rcHookA").value.trim(),welcome:$("#rcWelcome").value.trim(),
+  const c={reviewWebhook:$("#rcHookReview").value.trim(),orderWebhook:$("#rcHookOrder").value.trim(),voucherWebhook:$("#rcHookVoucher").value.trim(),loyaltyWebhook:$("#rcHookLoyalty").value.trim(),supportWebhook:$("#rcHookSupport").value.trim(),loginWebhook:$("#rcHookLogin").value.trim(),applyOpen:$("#rcOpen").checked,applyWebhook:$("#rcHookA").value.trim(),welcome:$("#rcWelcome").value.trim(),
     positions:rc.positions.map(p=>({icon:p.icon.trim()||"🥙",title:p.title.trim(),desc:p.desc.trim()})).filter(p=>p.title),
     bannerOn:$("#rcBanOn").checked,bannerTitle:$("#rcBanT").value.trim(),bannerCta:$("#rcBanC").value.trim(),bannerText:$("#rcBanX").value.trim(),
     showCampaigns:$("#rcCamp").checked,adWebhook:$("#rcHookB").value.trim()};
   if(!hookOk(c.applyWebhook))return{err:"Ungültige Discord-Webhook-URL bei Bewerbungen."};
   if(!hookOk(c.adWebhook))return{err:"Ungültige Discord-Webhook-URL bei Anfragen."};
+  for(const k of ["order","voucher","loyalty","support","login"])if(!hookOk(c[k+"Webhook"]))return{err:"Ungültige Discord-Webhook-URL ("+k+")."};
   if(!hookOk(c.reviewWebhook))return{err:"Ungültige Discord-Webhook-URL bei Kundenbewertungen."};
   if(!c.positions.length)return{err:"Bitte mindestens eine Stelle angeben."};
   if(!c.bannerTitle||!c.bannerCta)return{err:"Banner-Titel und Button-Text dürfen nicht leer sein."};
@@ -602,6 +609,7 @@ const test=which=>async()=>{
 };
 $("#rcTestA").onclick=test("apply");$("#rcTestB").onclick=test("ad");
 $("#rcTestReview").onclick=test("review");
+$("#rcTestOrder").onclick=test("order");$("#rcTestVoucher").onclick=test("voucher");$("#rcTestLoyalty").onclick=test("loyalty");$("#rcTestSupport").onclick=test("support");$("#rcTestLogin").onclick=test("login");
 async function loadRev(){const box=$("#rcRevList");box.textContent="Lädt …";const r=await post(RC,{action:"reviews",token:me.t});
   if(!r.ok){box.textContent=r.error||"Konnte nicht geladen werden.";return}
   const list=(r.reviews||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));

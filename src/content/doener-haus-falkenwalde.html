@@ -488,6 +488,7 @@ $("#items").addEventListener("input",calc);calc();
 $("#bType").onchange=e=>{$("#addrRow").hidden=e.target.value!=="Lieferung"};
 const st=(m,c)=>{const e=$("#bStatus");e.textContent=m;e.className="status "+(c||"")};
 const cut=(t,n)=>String(t||"").trim().slice(0,n);
+window.__bulkOpened=Date.now();
 $("#bulkForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if($("#bHp").value) return;
@@ -498,23 +499,12 @@ $("#bulkForm").addEventListener("submit",async e=>{
   if(type==="Lieferung"&&!addr) return st("Bitte geben Sie die Lieferadresse an.","err");
   const last=+localStorage.getItem("lastBulk")||0;
   if(Date.now()-last<60000) return st("Bitte warten Sie kurz, bevor Sie erneut senden.","err");
-  const url=CONFIG.bulk.proxyUrl||CONFIG.bulk.webhookUrl;
-  if(!url) return st("Die Bestellung ist noch nicht eingerichtet. Bitte rufen Sie uns an: "+CONFIG.phone,"err");
-  const fields=[
-    {name:"💶 Gesamtsumme",value:eur(sum),inline:true},
-    {name:"🚚 Art",value:type,inline:true},
-    {name:"🗓️ Wunschtermin",value:new Date(date).toLocaleString("de-DE",{dateStyle:"full",timeStyle:"short"}),inline:false},
-    {name:"👤 Kunde",value:name,inline:true},
-    {name:"💬 Discord",value:disc,inline:true},
-    {name:"📞 Telefon",value:tel,inline:true}
-  ];
-  if(type==="Lieferung") fields.push({name:"📍 Lieferadresse",value:addr});
-  const note=cut($("#bNote").value,500); if(note) fields.push({name:"📝 Anmerkung",value:note});
-  const body={username:CONFIG.name,allowed_mentions:{parse:[]},embeds:[{title:"🥙 Neue Großbestellung",description:lines.join("\n"),color:0xA3202B,fields,footer:{text:CONFIG.name},timestamp:new Date().toISOString()}]};
+  const note=cut($("#bNote").value,500);
   const btn=$("#bSend");btn.disabled=true;st("Wird gesendet …");
   try{
-    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    if(!r.ok) throw new Error(r.status);
+    const g=await fetch("/api/public/recruit",{cache:"no-store",credentials:"same-origin"}).then(r=>r.json());
+    const r=await fetch("/api/public/recruit",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",submissionToken:g.submissionToken,lines,total:eur(sum),type,date:new Date(date).toLocaleString("de-DE",{dateStyle:"full",timeStyle:"short"}),name,discord:disc,phone:tel,address:type==="Lieferung"?addr:"",note,t:Date.now()-(window.__bulkOpened||0)})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===503)return st("Die Bestellung ist noch nicht eingerichtet. Bitte rufen Sie uns an: "+CONFIG.phone,"err");throw new Error(j.error||r.status)}
     try{localStorage.setItem("lastBulk",Date.now())}catch(_){}
     st("Danke! Ihre Anfrage ist bei uns eingegangen. Wir melden uns bald.","ok");
     e.target.reset();calc();$("#addrRow").hidden=true;
