@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MitarbeiterRouteImport } from './routes/mitarbeiter'
+import { Route as ApiPublicLoyaltyRouteImport } from './routes/api/public/loyalty'
 import { Route as ApiPublicPanelRouteImport } from './routes/api/public/panel'
 import { Route as ApiPublicRecruitRouteImport } from './routes/api/public/recruit'
 import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const MitarbeiterRoute = MitarbeiterRouteImport.update({
   id: '/mitarbeiter',
   path: '/mitarbeiter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLoyaltyRoute = ApiPublicLoyaltyRouteImport.update({
+  id: '/api/public/loyalty',
+  path: '/api/public/loyalty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPanelRoute = ApiPublicPanelRouteImport.update({
@@ -56,6 +62,7 @@ const ApiPublicVouchersRoute = ApiPublicVouchersRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
+  '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mitarbeiter'
+    | '/api/public/loyalty'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/mitarbeiter'
+    | '/api/public/loyalty'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/mitarbeiter'
+    | '/api/public/loyalty'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MitarbeiterRoute: typeof MitarbeiterRoute
+  ApiPublicLoyaltyRoute: typeof ApiPublicLoyaltyRoute
   ApiPublicPanelRoute: typeof ApiPublicPanelRoute
   ApiPublicRecruitRoute: typeof ApiPublicRecruitRoute
   ApiPublicSiteRoute: typeof ApiPublicSiteRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/mitarbeiter'
       fullPath: '/mitarbeiter'
       preLoaderRoute: typeof MitarbeiterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loyalty': {
+      id: '/api/public/loyalty'
+      path: '/api/public/loyalty'
+      fullPath: '/api/public/loyalty'
+      preLoaderRoute: typeof ApiPublicLoyaltyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/panel': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MitarbeiterRoute: MitarbeiterRoute,
+  ApiPublicLoyaltyRoute: ApiPublicLoyaltyRoute,
   ApiPublicPanelRoute: ApiPublicPanelRoute,
   ApiPublicRecruitRoute: ApiPublicRecruitRoute,
   ApiPublicSiteRoute: ApiPublicSiteRoute,

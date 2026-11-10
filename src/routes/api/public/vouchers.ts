@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { canUseVoucherAction, newVoucherCode, validStaffSession, VoucherBody, voucherAvailable, voucherToday } from "@/lib/vouchers";
+import { maskCode, notify, staffEmbed } from "@/lib/notify";
 
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 
@@ -32,12 +33,16 @@ export const Route = createFileRoute("/api/public/vouchers")({
       if (body.action === "create") {
         if (body.expiresOn && body.expiresOn < today) return json({ error: "Das Ablaufdatum liegt in der Vergangenheit." }, 400);
         const { data, error } = await db.from("staff_vouchers").insert({ code: newVoucherCode(), amount_cents: body.amountCents, note: body.note, expires_on: body.expiresOn, created_by: account.username }).select("*").single();
-        return error ? json({ error: "Gutschein konnte nicht erstellt werden." }, 500) : json({ voucher: data });
+        if (error) return json({ error: "Gutschein konnte nicht erstellt werden." }, 500);
+        await notify(db, "voucherWebhook", staffEmbed("🎟️ Gutschein erstellt", account.username, `${maskCode(data.code)} · ${(data.amount_cents / 100).toFixed(2).replace(".", ",")} €` + (data.expires_on ? ` · gültig bis ${data.expires_on}` : "")));
+        return json({ voucher: data });
       }
       if (body.action === "cancel") {
         const { data, error } = await db.from("staff_vouchers").update({ status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by: account.username }).eq("id", body.id).eq("status", "active").select("*").maybeSingle();
         if (error) return json({ error: "Sperren fehlgeschlagen." }, 500);
-        return data ? json({ voucher: data }) : json({ error: "Gutschein ist bereits eingelöst oder gesperrt." }, 409);
+        if (!data) return json({ error: "Gutschein ist bereits eingelöst oder gesperrt." }, 409);
+        await notify(db, "voucherWebhook", staffEmbed("⛔ Gutschein gesperrt", account.username, `${maskCode(data.code)} · ${(data.amount_cents / 100).toFixed(2).replace(".", ",")} €`));
+        return json({ voucher: data });
       }
       const { data: voucher, error } = await db.from("staff_vouchers").select("*").eq("code", body.code).maybeSingle();
       if (error) return json({ error: "Prüfung fehlgeschlagen." }, 500);
@@ -47,7 +52,9 @@ export const Route = createFileRoute("/api/public/vouchers")({
       // Conditional UPDATE is atomic: simultaneous attempts can only redeem once.
       const { data: redeemed, error: redeemError } = await db.from("staff_vouchers").update({ status: "redeemed", redeemed_at: new Date().toISOString(), redeemed_by: account.username }).eq("id", voucher.id).eq("status", "active").or(`expires_on.is.null,expires_on.gte.${today}`).select("*").maybeSingle();
       if (redeemError) return json({ error: "Einlösen fehlgeschlagen." }, 500);
-      return redeemed ? json({ voucher: redeemed }) : json({ error: "Gutschein ist nicht mehr verfügbar." }, 409);
+      if (!redeemed) return json({ error: "Gutschein ist nicht mehr verfügbar." }, 409);
+      await notify(db, "voucherWebhook", staffEmbed("✅ Gutschein eingelöst", account.username, `${maskCode(redeemed.code)} · ${(redeemed.amount_cents / 100).toFixed(2).replace(".", ",")} €`));
+      return json({ voucher: redeemed });
     } catch {
       return json({ error: "Keine Verbindung. Bitte erneut versuchen." }, 500);
     }

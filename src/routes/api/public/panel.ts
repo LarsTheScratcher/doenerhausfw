@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { canReadPanel, canWritePanel, PanelBody, validatePanel, type PanelRecord } from "@/lib/panel";
+import { notify, staffEmbed } from "@/lib/notify";
 
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 
@@ -34,7 +35,9 @@ export const Route = createFileRoute("/api/public/panel")({
       if (body.action === "delete") {
         if (!body.id) return json({ error: "Eintrag fehlt." }, 400);
         const { error } = await table().delete().eq("key", key);
-        return error ? json({ error: "Löschen fehlgeschlagen." }, 500) : json({ ok: true });
+        if (error) return json({ error: "Löschen fehlgeschlagen." }, 500);
+        await notify(db, "supportWebhook", staffEmbed("🗑️ Panel-Eintrag gelöscht", account.username, `${body.kind} · ${id}`));
+        return json({ ok: true });
       }
       const validated = validatePanel(body.kind, body.value);
       if (!validated.success) return json({ error: validated.error.issues[0]?.message ?? "Bitte Eingaben prüfen." }, 400);
@@ -47,7 +50,11 @@ export const Route = createFileRoute("/api/public/panel")({
       const now = new Date().toISOString();
       const record = { id, kind: body.kind, by: previous?.value.by ?? account.username, created: previous?.value.created ?? now, updated: now, data: value };
       const { error } = await table().upsert({ key, value: record, updated_at: now, updated_by: account.username });
-      return error ? json({ error: "Speichern fehlgeschlagen." }, 500) : json({ ok: true, record });
+      if (error) return json({ error: "Speichern fehlgeschlagen." }, 500);
+      const label = { reviews: "Interne Bewertung", ads: "Werbeaktion", support: "Support-Anfrage" }[body.kind as string] ?? "Panel-Eintrag";
+      const d = value as Record<string, unknown>;
+      await notify(db, "supportWebhook", staffEmbed(`🛠️ ${label} ${previous ? "aktualisiert" : "erstellt"}`, account.username, String(d.title ?? d.subject ?? d.name ?? id) + (d.status ? ` · Status: ${d.status}` : "")));
+      return json({ ok: true, record });
     } catch {
       return json({ error: "Keine Verbindung. Bitte später erneut versuchen." }, 500);
     }
