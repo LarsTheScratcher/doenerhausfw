@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { notify, staffEmbed } from "@/lib/notify";
 
 // Staff login + account management for the self-contained Mitarbeiter page.
 // Passwords are checked server-side; admin actions require a valid admin session token.
@@ -64,6 +65,7 @@ export const Route = createFileRoute("/api/public/staff")({
           if (!a || a.hash !== (await sha(SALT + b.code))) return json({ error: "bad" }, 401);
           const t = token();
           await db.from("staff_sessions").insert({ token: t, username: u });
+          await notify(db, "loginWebhook", staffEmbed("🔐 Mitarbeiter-Anmeldung", u, "Angemeldet als " + (a.role === "admin" ? "Admin" : "Mitarbeiter")));
           return json({ token: t, u, role: a.role });
         }
 

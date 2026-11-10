@@ -11,6 +11,7 @@ import {
   verifySubmission,
   reviewEmbed,
   REVIEW_PREFIX,
+  orderEmbed,
 } from "@/lib/recruit";
 
 // GET  -> öffentliche Banner-/Bewerbungs-Konfiguration (ohne Webhook-URLs)
@@ -82,13 +83,19 @@ export const Route = createFileRoute("/api/public/recruit")({
         try {
           const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
 
-          if (b.action === "apply" || b.action === "adrequest" || b.action === "review") {
+          if (b.action === "apply" || b.action === "adrequest" || b.action === "review" || b.action === "order") {
             if (!verifySubmission(request, b.submissionToken)) return json({ error: "Bitte das Formular neu öffnen." }, 403);
             // Bot-Schutz: Honeypot gefüllt oder Formular unrealistisch schnell abgeschickt -> still "ok".
             if (b.hp || (typeof b.t === "number" && b.t < 2500)) return json({ ok: true });
             const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
             if (limited(ip)) return json({ error: "Zu viele Absendungen. Bitte später erneut versuchen." }, 429);
             const cfg = await readConfig(db);
+            if (b.action === "order") {
+              if (b.type === "Lieferung" && !b.address) return json({ error: "Bitte geben Sie die Lieferadresse an." }, 400);
+              if (!cfg.orderWebhook) return json({ error: "Die Bestellung ist noch nicht eingerichtet." }, 503);
+              const ok = await sendHook(cfg.orderWebhook, orderEmbed(b));
+              return ok ? json({ ok: true }) : json({ error: "Senden fehlgeschlagen." }, 502);
+            }
             if (b.action === "review") {
               const id = crypto.randomUUID();
               const rev = { id, name: b.name.trim(), rating: b.rating, text: b.text.trim(), created_at: new Date().toISOString() };
@@ -141,11 +148,13 @@ export const Route = createFileRoute("/api/public/recruit")({
 
           // test
           const cfg = await readConfig(db);
-          const url = b.which === "review" ? cfg.reviewWebhook : b.which === "apply" ? cfg.applyWebhook : cfg.adWebhook;
+          const map = { review: cfg.reviewWebhook, apply: cfg.applyWebhook, ad: cfg.adWebhook, order: cfg.orderWebhook, voucher: cfg.voucherWebhook, loyalty: cfg.loyaltyWebhook, support: cfg.supportWebhook, login: cfg.loginWebhook };
+          const names = { review: "Kundenbewertungen", apply: "Bewerbungen", ad: "Werbe-Anfragen", order: "Großbestellungen", voucher: "Gutscheine", loyalty: "Treuekarte", support: "Support & Panel", login: "Mitarbeiter-Anmeldungen" };
+          const url = map[b.which];
           if (!url) return json({ error: "Bitte zuerst eine Webhook-URL speichern." }, 400);
           const ok = await sendHook(url, {
             author: { name: "DÖNER HAUS FALKENWALDE · System" },
-            title: "✅ Verbindung steht · " + (b.which === "review" ? "Kundenbewertungen" : b.which === "apply" ? "Bewerbungen" : "Werbe-Anfragen"),
+            title: "✅ Verbindung steht · " + names[b.which],
             description: "```diff\n+ Webhook erfolgreich verbunden\n```",
             color: 0x2ecc71,
             footer: { text: "Getestet von " + admin.username },

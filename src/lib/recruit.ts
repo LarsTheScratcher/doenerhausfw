@@ -21,6 +21,11 @@ const Position = z.object({
 
 export const RecruitConfig = z.object({
   reviewWebhook: hook.default(""),
+  orderWebhook: hook.default(""),
+  voucherWebhook: hook.default(""),
+  loyaltyWebhook: hook.default(""),
+  supportWebhook: hook.default(""),
+  loginWebhook: hook.default(""),
   applyOpen: z.boolean(),
   applyWebhook: hook,
   positions: z.array(Position).min(1, "Mindestens eine Stelle angeben.").max(8),
@@ -36,6 +41,11 @@ export type RecruitConfigT = z.infer<typeof RecruitConfig>;
 
 export const RECRUIT_DEFAULTS: RecruitConfigT = {
   reviewWebhook: "",
+  orderWebhook: "",
+  voucherWebhook: "",
+  loyaltyWebhook: "",
+  supportWebhook: "",
+  loginWebhook: "",
   applyOpen: true,
   applyWebhook: "",
   positions: [
@@ -66,6 +76,7 @@ export function publicRecruit(cfg: RecruitConfigT, campaigns: Campaign[]) {
     applyOpen: cfg.applyOpen,
     applyEnabled: cfg.applyOpen && cfg.applyWebhook !== "",
     requestEnabled: cfg.adWebhook !== "",
+    orderEnabled: cfg.orderWebhook !== "",
     positions: cfg.positions,
     welcome: cfg.welcome,
     banner: {
@@ -114,7 +125,7 @@ export const LoadBody = z.object({ action: z.literal("load"), token: z.string().
 export const TestBody = z.object({
   action: z.literal("test"),
   token: z.string().max(100),
-  which: z.enum(["apply", "ad", "review"]),
+  which: z.enum(["apply", "ad", "review", "order", "voucher", "loyalty", "support", "login"]),
 });
 
 export const CustomerReviewBody = z.object({
@@ -156,7 +167,37 @@ export function featuredReviews(rows: { value: unknown }[], max = 6) {
     .map(({ name, rating, text, created_at }) => ({ name, rating, text, date: created_at.slice(0, 10) }));
 }
 
-export const RecruitPost = z.discriminatedUnion("action", [ApplyBody, AdRequestBody, CustomerReviewBody, SaveBody, LoadBody, TestBody, ReviewListBody, ReviewSetBody, ReviewDelBody]);
+export const OrderBody = z.object({
+  action: z.literal("order"),
+  submissionToken: z.string().length(64),
+  lines: z.array(z.string().trim().min(1).max(120)).min(1).max(40),
+  total: z.string().trim().min(1).max(30),
+  type: z.enum(["Abholung", "Lieferung"]),
+  date: text(60),
+  name: text(80),
+  discord: text(40),
+  phone: text(40),
+  address: opt(150),
+  note: opt(500),
+  hp: z.string().max(100).optional(),
+  t: z.number().optional(),
+});
+
+export function orderEmbed(b: z.infer<typeof OrderBody>) {
+  const f = [
+    { name: "💶 Gesamtsumme", value: clip(b.total, 30), inline: true },
+    { name: "🚚 Art", value: b.type, inline: true },
+    { name: "🗓️ Wunschtermin", value: clip(b.date, 60), inline: false },
+    { name: "👤 Kunde", value: clip(b.name, 80), inline: true },
+    { name: "💬 Discord", value: clip(b.discord, 40), inline: true },
+    { name: "📞 Telefon", value: clip(b.phone, 40), inline: true },
+  ];
+  if (b.type === "Lieferung" && b.address) f.push({ name: "📍 Lieferadresse", value: clip(b.address, 150), inline: false });
+  if (b.note) f.push({ name: "📝 Anmerkung", value: clip(b.note, 500), inline: false });
+  return { title: "🥙 Neue Großbestellung", description: b.lines.map((l) => clip(l, 120)).join("\n").slice(0, 3000), color: 0xa3202b, fields: f, footer: { text: "HDK · Großbestellung" }, timestamp: new Date().toISOString() };
+}
+
+export const RecruitPost = z.discriminatedUnion("action", [OrderBody, ApplyBody, AdRequestBody, CustomerReviewBody, SaveBody, LoadBody, TestBody, ReviewListBody, ReviewSetBody, ReviewDelBody]);
 
 /** Aktive Werbeaktionen aus dem Panel (panel:ads:*), nur im Zeitraum und mit Status "Aktiv". */
 export function activeCampaigns(rows: { value: { id: string; data: Record<string, unknown> } }[]): Campaign[] {
