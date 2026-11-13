@@ -1,5 +1,5 @@
 - [x] Eigene Discord-Webhook-URL pro Log-Art
-- [ ] Kunden-Treuekarte mit privatem Kartencode bereitstellen und zusätzliche Performance-Optimierungen prüfen
+- [x] Kunden-Treuekarte mit privatem Kartencode bereitgestellt; echte Karte, Zugriffsschutz, Handy-Menü und verzögertes Discord-Laden geprüft
 - [ ] Gutschein-System: Admin-Erstellung, Liste und sicheres einmaliges Einlösen im Mitarbeiterbereich implementieren und prüfen
 - [x] Kundenbewertungen mit Sterne-Auswahl und geschützter Discord-Webhook-Einstellung ergänzen; Formular und Validierung geprüft
 - [ ] Kundenbewertungs-Versand und Einstellungs-Speicherung angemeldet prüfen (benötigt Mitarbeiter-Admin-Sitzung und echte Discord-Webhook-URL)
