@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MitarbeiterRouteImport } from './routes/mitarbeiter'
 import { Route as ApiPublicLoyaltyRouteImport } from './routes/api/public/loyalty'
+import { Route as ApiPublicLoyaltyViewRouteImport } from './routes/api/public/loyalty-view'
 import { Route as ApiPublicPanelRouteImport } from './routes/api/public/panel'
 import { Route as ApiPublicRecruitRouteImport } from './routes/api/public/recruit'
 import { Route as ApiPublicSiteRouteImport } from './routes/api/public/site'
@@ -31,6 +32,11 @@ const MitarbeiterRoute = MitarbeiterRouteImport.update({
 const ApiPublicLoyaltyRoute = ApiPublicLoyaltyRouteImport.update({
   id: '/api/public/loyalty',
   path: '/api/public/loyalty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLoyaltyViewRoute = ApiPublicLoyaltyViewRouteImport.update({
+  id: '/api/public/loyalty-view',
+  path: '/api/public/loyalty-view',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPanelRoute = ApiPublicPanelRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
+  '/api/public/loyalty-view': typeof ApiPublicLoyaltyViewRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
+  '/api/public/loyalty-view': typeof ApiPublicLoyaltyViewRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/mitarbeiter': typeof MitarbeiterRoute
   '/api/public/loyalty': typeof ApiPublicLoyaltyRoute
+  '/api/public/loyalty-view': typeof ApiPublicLoyaltyViewRoute
   '/api/public/panel': typeof ApiPublicPanelRoute
   '/api/public/recruit': typeof ApiPublicRecruitRoute
   '/api/public/site': typeof ApiPublicSiteRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/loyalty'
+    | '/api/public/loyalty-view'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/loyalty'
+    | '/api/public/loyalty-view'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mitarbeiter'
     | '/api/public/loyalty'
+    | '/api/public/loyalty-view'
     | '/api/public/panel'
     | '/api/public/recruit'
     | '/api/public/site'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MitarbeiterRoute: typeof MitarbeiterRoute
   ApiPublicLoyaltyRoute: typeof ApiPublicLoyaltyRoute
+  ApiPublicLoyaltyViewRoute: typeof ApiPublicLoyaltyViewRoute
   ApiPublicPanelRoute: typeof ApiPublicPanelRoute
   ApiPublicRecruitRoute: typeof ApiPublicRecruitRoute
   ApiPublicSiteRoute: typeof ApiPublicSiteRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/loyalty'
       fullPath: '/api/public/loyalty'
       preLoaderRoute: typeof ApiPublicLoyaltyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/loyalty-view': {
+      id: '/api/public/loyalty-view'
+      path: '/api/public/loyalty-view'
+      fullPath: '/api/public/loyalty-view'
+      preLoaderRoute: typeof ApiPublicLoyaltyViewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/panel': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MitarbeiterRoute: MitarbeiterRoute,
   ApiPublicLoyaltyRoute: ApiPublicLoyaltyRoute,
+  ApiPublicLoyaltyViewRoute: ApiPublicLoyaltyViewRoute,
   ApiPublicPanelRoute: ApiPublicPanelRoute,
   ApiPublicRecruitRoute: ApiPublicRecruitRoute,
   ApiPublicSiteRoute: ApiPublicSiteRoute,

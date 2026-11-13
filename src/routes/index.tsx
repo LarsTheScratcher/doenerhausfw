@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import html from "@/content/doener-haus-falkenwalde.html?raw";
 import widget from "@/content/recruit-widget.html?raw";
 import reviews from "@/content/customer-reviews.html?raw";
+import loyalty from "@/content/customer-loyalty.html?raw";
 import { RECRUIT_KEY, REVIEW_PREFIX, featuredReviews, activeCampaigns, mergeRecruit, publicRecruit } from "@/lib/recruit";
 
 // Serves the self-contained HTML page. Editable content (menu, address, phone, hours)
@@ -62,7 +63,7 @@ export const Route = createFileRoute("/")({
         const [site, recruit, top] = await Promise.all([loadSettings(), loadRecruit(), loadReviews()]);
         const settings = safeJson(site);
         const w = widget.replace("/*__RECRUIT__*/null", () => safeJson(recruit));
-        const body = html.replace("/*__SITE__*/null", () => settings).replace("</body>", () => w + reviews.replace("/*__REVIEWS__*/[]", () => safeJson(top)) + "\n</body>");
+        const body = html.replace("/*__SITE__*/null", () => settings).replace("</body>", () => w + reviews.replace("/*__REVIEWS__*/[]", () => safeJson(top)) + loyalty + "\n</body>");
         return new Response(body, {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
         });
