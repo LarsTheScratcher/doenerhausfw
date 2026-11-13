@@ -52,7 +52,7 @@ dialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(6px)}
 
 body{background:var(--bg);background-attachment:scroll}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 50vmax at 5% -5%,rgba(163,32,43,.38),transparent 60%),radial-gradient(50vmax 45vmax at 105% 22%,rgba(240,178,50,.42),transparent 60%),radial-gradient(55vmax 50vmax at 15% 95%,rgba(140,165,80,.38),transparent 60%)}
-.g{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1.5px 0 var(--rim),0 6px 20px rgba(110,35,35,.10)}
+.g{background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1.5px 0 var(--rim),0 6px 20px rgba(110,35,35,.10)}
 input,select,textarea{-webkit-backdrop-filter:none;backdrop-filter:none}
 .big{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.1rem 0}
@@ -647,5 +647,6 @@ $("#rcAds").addEventListener("click",async e=>{
 })();
 </script>
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(_){}});</script>
+<script>(()=>{const logo=document.querySelector('.login .flame');if(!logo)return;const sync=()=>{if(document.hidden||document.getElementById('login').classList.contains('hide')||matchMedia('(prefers-reduced-motion:reduce)').matches)logo.pauseAnimations();else logo.unpauseAnimations()};document.addEventListener('visibilitychange',sync);new MutationObserver(sync).observe(document.getElementById('login'),{attributes:true,attributeFilter:['class']});sync()})();</script>
 </body>
 </html>

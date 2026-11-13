@@ -166,7 +166,7 @@ dialog.rc-dlg.out .rc-card{animation:rcOut .25s ease both}
 @media(prefers-reduced-motion:reduce){.rc-shell,.rc-ico,.rc-pc,.rc-card,.rc-step,.rc-sum div,.rc-badge,.rc-st.on,.rc-closed .big{animation:none!important;opacity:1!important;transform:none!important}.rc-badge path{animation:none;stroke-dashoffset:0}.rc-slide,.rc-fill{transition:none}.rc-time{display:none}.rc-pc[aria-checked=true] .ck{transform:scale(1);animation:none}}
 /* Performance */
 .rc-shell{animation:none!important;overflow:hidden;background:var(--sumac)!important;isolation:isolate}
-.rc-shell::before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(var(--sumac),var(--saffron),#8CA550,var(--saffron),var(--sumac));animation:rcSpinAround 6s linear infinite;will-change:transform}
+.rc-shell::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,var(--sumac),var(--saffron),var(--sumac))}
 .rc-inner{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
 @media(prefers-reduced-motion:reduce){.rc-shell::before{animation:none}}
 </style>
@@ -285,10 +285,10 @@ const shake=c=>{c.classList.remove("shake");void c.offsetWidth;c.classList.add("
 
 /* ---------- Banner ---------- */
 const banner=$("#rcBanner");
-let slides=[],cur=0,timer=null,HOLD=false;
+let slides=[],cur=0,timer=null,HOLD=false,bannerVisible=false;
 const SLIDE_MS=6500;
 function buildBanner(){
-  slides=[];
+  clearTimeout(timer);slides=[];
   if(!cfg)return;
   if(cfg.banner&&cfg.banner.on&&cfg.applyOpen)slides.push({k:"job",ico:"🥙",title:cfg.banner.title,text:cfg.banner.text,cta:cfg.banner.cta});
   (cfg.campaigns||[]).forEach(c=>slides.push({k:"ad",ico:"📣",title:c.title,text:c.text,cta:"Anfrage senden"}));
@@ -314,13 +314,15 @@ function go(n){
   runBar();
 }
 function runBar(){const t=$("#rcTime");t.classList.remove("run");void t.offsetWidth;t.style.setProperty("--rcT",SLIDE_MS+"ms");if(slides.length>1)t.classList.add("run")}
-function loop(){clearTimeout(timer);if(slides.length<2||RM)return;timer=setTimeout(()=>{if(HOLD||D.hidden)loop();else{go(cur+1);loop()}},SLIDE_MS)}
+function loop(){clearTimeout(timer);if(slides.length<2||RM||!bannerVisible||D.hidden||banner.hidden)return;timer=setTimeout(()=>{if(!HOLD)go(cur+1);loop()},SLIDE_MS)}
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{bannerVisible=entries[0].isIntersecting;banner.classList.toggle('anim-off',!bannerVisible);loop()}).observe(banner)}else bannerVisible=true;
+D.addEventListener('visibilitychange',loop);
 banner.addEventListener("mouseenter",()=>{HOLD=true;banner.classList.add("hold")});
 banner.addEventListener("mouseleave",()=>{HOLD=false;banner.classList.remove("hold")});
 banner.addEventListener("focusin",()=>{HOLD=true;banner.classList.add("hold")});
 banner.addEventListener("focusout",()=>{HOLD=false;banner.classList.remove("hold")});
 $("#rcDots").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){go(+b.dataset.d);loop()}});
-$("#rcX").addEventListener("click",()=>{try{sessionStorage.setItem("rcBannerX","1")}catch(_){}banner.style.transition="opacity .3s,transform .3s";banner.style.opacity="0";banner.style.transform="translateY(-10px)";setTimeout(()=>banner.hidden=true,300)});
+$("#rcX").addEventListener("click",()=>{try{sessionStorage.setItem("rcBannerX","1")}catch(_){}banner.style.transition="opacity .3s,transform .3s";banner.style.opacity="0";banner.style.transform="translateY(-10px)";setTimeout(()=>{banner.hidden=true;clearTimeout(timer)},300)});
 
 /* ---------- Bewerbungsmenü ---------- */
 const A={step:0,pos:null,t0:0,busy:false,sent:0};
@@ -455,7 +457,7 @@ function confetti(){
   if(RM)return;const cv=$("#rcConf"),ctx=cv.getContext("2d"),r=card.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
   cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);
   const cols=["#A3202B","#F0B232","#E0485A","#8CA550","#FFF6E8","#E8731A"];
-  const P=Array.from({length:110},()=>({x:r.width/2,y:r.height*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*13-4,w:5+Math.random()*7,h:3+Math.random()*5,a:Math.random()*6.3,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],life:1}));
+  const P=Array.from({length:60},()=>({x:r.width/2,y:r.height*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*13-4,w:5+Math.random()*7,h:3+Math.random()*5,a:Math.random()*6.3,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],life:1}));
   let last=performance.now();
   (function f(now){
     const dt=Math.min(2,(now-last)/16.7);last=now;ctx.clearRect(0,0,r.width,r.height);let alive=0;

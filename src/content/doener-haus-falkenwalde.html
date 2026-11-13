@@ -255,6 +255,11 @@ header nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important
 .logo-ring,.hero-logo,.ember,.mq,.band{will-change:transform;backface-visibility:hidden}
 
 .anim-off,.anim-off *{animation-play-state:paused!important}
+.hero h1 .s{animation:rise .9s .55s cubic-bezier(.2,.8,.2,1) forwards;background-size:100% 100%}
+.logo-ring{animation:lgSpin 40s linear 3}.hero-logo{animation:lgIn 1.2s cubic-bezier(.2,1.4,.4,1) both,lgFloat 5s ease-in-out 1.2s 3}
+.logo-glow{animation:lgGlow 3s ease-in-out 3}.ember{animation-iteration-count:3}.btn.pulse::after{animation-iteration-count:3}
+#discord,#bewertungen{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.logo-ring,.hero-logo,.ember,.logo-glow{will-change:auto}
 html{scroll-behavior:smooth}
 </style>
 </head>
@@ -373,7 +378,7 @@ html{scroll-behavior:smooth}
 <style>
 .dc{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch;padding:32px;border-radius:28px;background:var(--glass-strong,var(--surface));border:1px solid var(--line);box-shadow:var(--drop,none)}
 .dc h2{margin-top:0}.dc-live{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;color:var(--sumac);margin:.2rem 0 1.2rem}
-.dc-live i{width:10px;height:10px;border-radius:50%;background:#3BA55D;box-shadow:0 0 0 0 rgba(59,165,93,.6);animation:dcP 2s infinite}
+.dc-live i{width:10px;height:10px;border-radius:50%;background:#3BA55D;box-shadow:0 0 0 0 rgba(59,165,93,.6);animation:dcP 2s 3}
 @keyframes dcP{70%{box-shadow:0 0 0 10px rgba(59,165,93,0)}100%{box-shadow:0 0 0 0 rgba(59,165,93,0)}}
 .dc-list{list-style:none;margin:0;padding:12px;border-radius:20px;background:var(--surface);border:1px solid var(--line);max-height:320px;overflow:auto;display:grid;gap:6px;align-content:start}
 .dc-list li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;transition:background .15s}
@@ -398,7 +403,7 @@ html{scroll-behavior:smooth}
 <script>
 (function(){
   var L=document.getElementById('dcList');
-  fetch('https://discord.com/api/guilds/1545499901469786152/widget.json').then(function(r){return r.json()}).then(function(d){
+  function loadDiscord(){fetch('https://discord.com/api/guilds/1545499901469786152/widget.json').then(function(r){return r.json()}).then(function(d){
     if(d.name)document.getElementById('dcName').textContent=d.name;
     document.getElementById('dcCount').textContent=(d.presence_count||0)+' Mitglieder online';
     if(d.instant_invite)document.getElementById('dcJoin').href=d.instant_invite;
@@ -409,7 +414,8 @@ html{scroll-behavior:smooth}
       n.textContent=u.username;li.append(av,n);L.append(li);
     });
     if(m.length>30){var x=document.createElement('li');x.className='dc-more';x.textContent='+ '+(m.length-30)+' weitere';L.append(x);}
-  }).catch(function(){document.getElementById('dcCount').textContent='Jetzt beitreten';L.hidden=true;});
+  }).catch(function(){document.getElementById('dcCount').textContent='Jetzt beitreten';L.hidden=true;});}
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();loadDiscord()}},{rootMargin:'200px'});observer.observe(document.getElementById('discord'))}else loadDiscord();
 })();
 </script>
 </div></section>
@@ -523,14 +529,17 @@ $("#bulkForm").addEventListener("submit",async e=>{
 <div id="scrollbar"></div>
 <script>
 (()=>{const bar=document.getElementById("scrollbar");
-addEventListener("scroll",()=>{const h=document.documentElement;bar.style.transform="scaleX("+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+")"},{passive:true});
+let scheduled=false;
+function updateBar(){const h=document.documentElement;bar.style.transform="scaleX("+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+")";scheduled=false}
+addEventListener("scroll",()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateBar)}},{passive:true});
+addEventListener("resize",()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateBar)}});updateBar();
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-const els=[...document.querySelectorAll("section h2,section .lead,section .wrap > *:not(h2)")];
+const els=[...document.querySelectorAll("section h2,section .lead")];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 els.forEach((el,i)=>{el.classList.add("rv");el.style.transitionDelay=(i%4)*90+"ms";io.observe(el)});
 })();
 </script>
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(_){}});</script>
-<script>(function(){if(!('IntersectionObserver'in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('anim-off',!e.isIntersecting)),{rootMargin:'100px'});document.querySelectorAll('.hero,.logo-stage,.mq,.rc-shell,section').forEach(el=>io.observe(el));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('anim-off',document.hidden))})();</script>
+<script>(function(){if(!('IntersectionObserver'in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('anim-off',!e.isIntersecting)),{rootMargin:'100px'});document.querySelectorAll('.hero,.mq,#discord').forEach(el=>io.observe(el));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('anim-off',document.hidden))})();</script>
 </body>
 </html>
