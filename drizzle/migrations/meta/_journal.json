@@ -22,6 +22,13 @@
       "when": 1794309223395,
       "tag": "0002_create_staff_loyalty_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794612880891,
+      "tag": "0003_customer_loyalty_view",
+      "breakpoints": true
     }
   ]
 }

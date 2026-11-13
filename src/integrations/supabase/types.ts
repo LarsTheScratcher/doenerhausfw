@@ -67,6 +67,7 @@ export type Database = {
           stamps: number
           updated_at: string
           updated_by: string
+          view_token: string
         }
         Insert: {
           discord_name: string
@@ -75,6 +76,7 @@ export type Database = {
           stamps?: number
           updated_at?: string
           updated_by: string
+          view_token?: string
         }
         Update: {
           discord_name?: string
@@ -83,6 +85,7 @@ export type Database = {
           stamps?: number
           updated_at?: string
           updated_by?: string
+          view_token?: string
         }
         Relationships: []
       }
@@ -162,6 +165,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      customer_loyalty_view: {
+        Args: { _code: string }
+        Returns: {
+          free_redeemed: number
+          stamps: number
+        }[]
+      }
       loyalty_stamp: {
         Args: { _by: string; _name: string }
         Returns: {
@@ -171,6 +181,7 @@ export type Database = {
           stamps: number
           updated_at: string
           updated_by: string
+          view_token: string
         }
         SetofOptions: {
           from: "*"
