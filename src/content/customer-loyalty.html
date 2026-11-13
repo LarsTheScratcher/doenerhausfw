@@ -1,0 +1,54 @@
+<style>
+#treuekarte{content-visibility:auto;contain-intrinsic-size:auto 560px}
+.cl-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.cl-dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;max-width:380px;margin:1.5rem 0}
+.cl-dots span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font:700 1.3rem var(--display)}
+.cl-dots .on{background:var(--sumac);border-color:var(--sumac);color:var(--on-sumac)}
+.cl-dots .gift{border-color:var(--saffron)}.cl-dots .gift.on{background:var(--saffron);color:var(--ink)}
+#clResult{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1rem}
+#clResult[hidden]{display:none}#clProgress{font:800 1.8rem var(--display);margin:.5rem 0}
+#clStatus{min-height:1.65em;color:var(--muted)}#clStatus.error{color:var(--sumac)}
+#clCode{font-family:monospace}#clResult.ready #clProgress{color:var(--sumac)}
+@media(max-width:760px){.cl-layout{grid-template-columns:1fr;gap:1.5rem}}
+</style>
+<section id="treuekarte"><div class="wrap cl-layout">
+<div><h2>Deine Treuekarte</h2><p class="lead">Deine Stempel, dein nächster Gratis-Döner.</p></div>
+<div><form id="clForm">
+<div class="f"><label for="clCode">Dein Kartencode</label><input id="clCode" required minlength="32" maxlength="32" pattern="[a-fA-F0-9]{32}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="clHint"></div>
+<p class="note" id="clHint">Den persönlichen Kartencode bekommst du von unserem Team.</p>
+<button class="btn" id="clShow" type="submit">Treuekarte ansehen</button>
+<p id="clStatus" role="status" aria-live="polite"></p>
+</form><div id="clResult" hidden>
+<p id="clProgress"></p><div class="cl-dots" id="clDots" role="img"></div>
+<p id="clReward"></p><p class="note" id="clRedeemed"></p>
+</div></div>
+</div></section>
+<script>
+(()=>{
+  const section=document.getElementById('treuekarte'),form=document.getElementById('clForm'),input=document.getElementById('clCode'),button=document.getElementById('clShow'),status=document.getElementById('clStatus'),result=document.getElementById('clResult');
+  document.getElementById('bewertungen')?.before(section);
+  const mobile=document.getElementById('mobileMenu');
+  const link=document.createElement('a');link.href='#treuekarte';link.textContent='Treuekarte';mobile.append(link);
+  link.onclick=()=>{mobile.hidden=true;const toggle=document.getElementById('navToggle');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Menü öffnen')};
+  const li=document.createElement('li');li.append(link.cloneNode(true));document.querySelector('header nav ul').append(li);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(button.disabled||!form.reportValidity())return;
+    button.disabled=true;result.hidden=true;status.className='';status.textContent='Deine Karte wird geladen …';
+    try{
+      const response=await fetch('/api/public/loyalty-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:input.value.trim()})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Karte konnte nicht geladen werden.');
+      const c=data.card,dots=document.getElementById('clDots');dots.replaceChildren();
+      for(let i=0;i<c.max;i++){const dot=document.createElement('span');dot.className=(i<c.stamps?'on ':'')+(i===c.max-1?'gift':'');dot.textContent=i===c.max-1?'🎁':i<c.stamps?'✓':String(i+1);dot.setAttribute('aria-hidden','true');dots.append(dot)}
+      dots.setAttribute('aria-label',c.stamps+' von '+c.max+' Stempeln');document.getElementById('clProgress').textContent=c.stamps+' / '+c.max+' Stempel';
+      document.getElementById('clReward').textContent=c.rewardReady?'Dein Gratis-Döner ist bereit! Komm zum Einlösen vorbei.':'Noch '+(c.max-c.stamps)+' Stempel bis zu deinem Gratis-Döner.';
+      document.getElementById('clRedeemed').textContent=c.freeRedeemed+' × Gratis-Döner bereits eingelöst';
+      result.classList.toggle('ready',c.rewardReady);result.hidden=false;status.textContent='';
+      if(!matchMedia('(prefers-reduced-motion:reduce)').matches)result.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+      button.textContent='Karte aktualisieren';
+    }catch(error){status.className='error';status.textContent=error.message||'Keine Verbindung. Bitte erneut versuchen.'}
+    finally{button.disabled=false}
+  });
+  const match=location.hash.match(/^#treuekarte=([a-f0-9]{32})$/i);
+  if(match){input.value=match[1];history.replaceState(null,'','#treuekarte');section.scrollIntoView();form.requestSubmit()}
+})();
+</script>

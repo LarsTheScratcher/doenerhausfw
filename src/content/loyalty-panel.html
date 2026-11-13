@@ -40,6 +40,14 @@
     if(!card){$("#loyCard").replaceChildren();return}
     const dots=Array.from({length:MAX},(_,i)=>`<span class="${i<card.stamps?"on":""}${i===MAX-1?" gift":""}" aria-hidden="true">${i===MAX-1?"🎁":i<card.stamps?"✓":""}</span>`).join("");
     $("#loyCard").innerHTML=`<div class="loy-card"><div class="nm">${esc(card.discord_name)}</div><div class="meta">${card.stamps}/${MAX} Stempel · ${card.free_redeemed}× Gratis-Döner eingelöst</div><div class="loy-dots" role="img" aria-label="${card.stamps} von ${MAX} Stempeln">${dots}</div><div class="loy-acts"><button type="button" class="btn" id="loyStamp" ${card.stamps>=MAX?"disabled":""}>＋ Stempel vergeben</button><button type="button" class="btn sec" id="loyFree" ${card.stamps<MAX?"disabled":""}>🎁 Gratis-Döner einlösen</button></div></div>`;
+    if(card.view_token){
+      const box=document.createElement("div");box.className="f";
+      const label=document.createElement("label");label.htmlFor="loyCustomerCode";label.textContent="Persönlicher Kartencode für den Kunden";
+      const input=document.createElement("input");input.id="loyCustomerCode";input.readOnly=true;input.value=card.view_token;
+      const copy=document.createElement("button");copy.type="button";copy.className="btn sec";copy.textContent="Kunden-Link kopieren";
+      copy.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+"/#treuekarte="+card.view_token);say("Kunden-Link kopiert.","success")}catch(_){input.select();say("Bitte den Kartencode kopieren und dem Kunden geben.")}};
+      box.append(label,input,copy);$("#loyCard .loy-card").append(box);
+    }
     $("#loyStamp").onclick=()=>act("stamp");$("#loyFree").onclick=()=>{if(confirm("Gratis-Döner für "+card.discord_name+" jetzt einlösen?"))act("redeem_free")};
   }
   async function act(action){
