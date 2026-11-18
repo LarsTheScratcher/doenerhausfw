@@ -10,3 +10,4 @@
 
 - [x] Bewerbungs-ZIP integrieren; öffentliche Anzeige und Zugriffsschutz geprüft
 - [ ] Bewerbungsversand und Speichern der Einstellungen angemeldet prüfen (benötigt Mitarbeiter-Admin-Sitzung und Discord-Webhook)
+- [ ] Großbestellung und Geschäftskonto aus der Oberfläche entfernen, Standort-PNG im Website-Bereich ermöglichen und Mitarbeiterpanel gestalten; prüfen
